@@ -14,6 +14,7 @@
     "indexer:rebuild": "npm --prefix backend run indexer:rebuild",
     "test": "npm --prefix blockchain test && npm --prefix backend test",
     "test:contract": "npm --prefix blockchain test",
-    "test:backend": "npm --prefix backend test"
+    "test:backend": "npm --prefix backend test",
+    "blocs": "npm --prefix blockchain run blocs"
   }
 }

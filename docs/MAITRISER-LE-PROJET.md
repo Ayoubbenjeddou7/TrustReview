@@ -105,7 +105,27 @@ erreur SelfPurchase()                         = 0xa113a3fc
 
 ### Et le hash des blocs ?
 
-Le nœud Hardhat chaîne les blocs comme au chapitre 1 : chaque bloc contient le hash du précédent. L'indexeur s'en sert. Il compare le **hash du bloc genesis** enregistré au déploiement avec celui du nœud. S'ils diffèrent, la chaîne a été redémarrée et il met l'indexation en pause, au lieu d'afficher des données fausses : [indexer.ts:82](../backend/src/chain/indexer/indexer.ts#L82) (`chainLooksSame`).
+Notre « blockchain », c'est le nœud Hardhat local. Ses blocs sont chaînés comme au chapitre 1 : chaque bloc contient le hash du précédent (`parentHash`). Le premier bloc, le genesis #0, a un `parentHash` rempli de zéros.
+
+**Comment se calcule le hash d'un bloc.** Le hash d'un bloc = `keccak256(RLP(en-tête))`. RLP est l'encodage binaire d'Ethereum. On ne hache **que l'en-tête**, pas les transactions elles-mêmes : les transactions sont résumées dans l'en-tête par la racine de leur arbre (`transactionsRoot`), comme la racine de Merkle de Bitcoin au chapitre 2.
+
+**Les champs de l'en-tête :**
+- `parentHash` : le chaînage ;
+- `stateRoot` : la racine de l'arbre de **tout l'état**, c'est-à-dire les soldes et le stockage de notre contrat, donc les avis ;
+- `transactionsRoot` et `receiptsRoot` : les racines des arbres des transactions et de leurs reçus ;
+- `logsBloom` : un filtre rapide sur les événements ;
+- `number`, `timestamp`, `gasUsed`, `gasLimit`, `baseFeePerGas`, et quelques champs ajoutés par les mises à jour récentes d'Ethereum.
+
+**`npm run blocs`** ([blockchain/scripts/blocs.ts](../blockchain/scripts/blocs.ts)) le montre en direct sur notre chaîne :
+1. Le script **recalcule** le hash des blocs et retrouve **exactement** celui du nœud.
+2. Il change **un seul octet** du bloc #1 : son hash change complètement (effet d'avalanche), et le bloc #2 ne pointe plus vers lui (**chaîne cassée**). C'est l'effet domino du chapitre 1.
+3. Il ouvre le bloc qui contient l'avis n° 1 : transaction, sélecteur `0xdab80f35`, événement, texte décodé.
+
+**Ce que cela garantit pour nos avis.** Le texte d'un avis est dans le stockage du contrat, donc pris en compte par `stateRoot`, et il est aussi dans les données de sa transaction, donc pris en compte par `transactionsRoot`. Modifier un avis passé changerait ces racines, donc le hash du bloc, donc tous les blocs suivants. Sur un vrai réseau, les autres nœuds refuseraient cette chaîne.
+
+**Ce que fait notre indexeur avec les blocs.** Il compare le **hash du bloc genesis** enregistré au déploiement avec celui du nœud. S'ils diffèrent, la chaîne a été redémarrée, et il met l'indexation en pause au lieu d'afficher des données fausses : [indexer.ts:82](../backend/src/chain/indexer/indexer.ts#L82) (`chainLooksSame`).
+
+**Ce qui diffère d'un vrai réseau.** Hardhat crée **un bloc par transaction, instantanément** : c'est l'*automine*, sans preuve de travail ni preuve d'enjeu. Le `nonce` du bloc vaut 0 et la `difficulty` aussi, comme sur l'Ethereum actuel en preuve d'enjeu. Sur Ethereum, un validateur tiré au sort propose un bloc toutes les 12 secondes, les autres l'attestent, et il est finalisé après environ 2 époques (chapitres 4 et 5).
 
 ### Si on vous demande « pourquoi pas un hash du texte ? »
 
@@ -576,6 +596,7 @@ npm run indexer:rebuild
 **Rejouer les refus et mesurer le gas** :
 
 ```bash
+npm run blocs                              # chaînage, recalcul du hash d'un bloc, falsification, bloc de l'avis n° 1
 npm run demo:refus                         # 10/10 tentatives refusées avec l'erreur attendue
 npm --prefix blockchain run gas:report     # tableau du §12
 npm test                                   # 39 + 30 tests

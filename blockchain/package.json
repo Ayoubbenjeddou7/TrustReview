@@ -11,7 +11,8 @@
     "seed:local": "hardhat run scripts/seed.ts --network localhost",
     "demo:refus": "hardhat run scripts/demo-refus.ts --network localhost",
     "gas": "REPORT_GAS=true hardhat test",
-    "gas:report": "hardhat run scripts/gas-report.ts"
+    "gas:report": "hardhat run scripts/gas-report.ts",
+    "blocs": "hardhat run scripts/blocs.ts --network localhost"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "5.0.0",
