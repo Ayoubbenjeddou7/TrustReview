@@ -14,7 +14,7 @@ Pour le détail ligne par ligne (où se fait le hash, cycle de vie d'un avis, ga
 |--------|--------|----------------------|--------|
 | **Ayoub Ben Jeddou** | Smart contract + tests | `blockchain/contracts/TrustReview.sol`, `blockchain/test/TrustReview.test.ts`, `scripts/deploy.ts`, `seed.ts` | 5, 6, 7 |
 | **Ahmed Ben Salem** | Backend : connexion par signature, indexeur, API, sécurité | `backend/src/chain/indexer/*`, `services/auth.service.ts`, `routes/index.ts`, `services/review.service.ts` | 3, 4, 8 |
-| **Ala Eddine Karchoud** | Frontend + démonstration | `frontend/src/lib/useChainTx.ts`, `lib/wallet.tsx`, `pages/Verify.tsx`, `pages/Demo.tsx`, `pages/ShopPage.tsx` | 1, 2, 9, 10 |
+| **Ala Eddine Karchoud** | Frontend + démonstration | `frontend/src/lib/useChainTx.ts`, `lib/wallet.tsx`, `lib/contract.ts`, `pages/Verify.tsx`, `pages/ShopPage.tsx` | 1, 2, 9, 10 |
 
 ## 3. Ce que chacun doit savoir expliquer
 
@@ -44,7 +44,7 @@ Pour le détail ligne par ligne (où se fait le hash, cycle de vie d'un avis, ga
 
 - **MetaMask** : la clé ne quitte jamais le wallet ; l'appli demande des signatures (connexion) et des transactions.
 - **`useChainTx`** : une machine à états unique (*signature → envoyée → minée → synchronisée → confirmée / refusée*). « Envoyée » n'est jamais présenté comme un succès.
-- **Scénarios refusés** : on force l'envoi (sans estimation de gas) pour que la transaction interdite soit **minée puis annulée** ; on relit l'erreur du contrat en rejouant l'appel.
+- **Refus du contrat dans le site** : avant d'envoyer, le wallet simule la transaction (estimation du gas). Si le contrat refuse, on décode le nom de l'erreur (`NotBuyer`, `SelfPurchase`…) et on l'affiche en français, sans rien envoyer. La plateforme n'a aucune page « de démo » : on montre les refus en utilisant le site comme un fraudeur (autre wallet, onglet resté ouvert) ou en appelant le contrat directement depuis la console Hardhat (voir [DEMO.md](DEMO.md)).
 - **Vérifier un avis** : le navigateur appelle `getReview` directement sur le nœud, avec **sa propre copie** de l'adresse du contrat, et compare champ par champ avec l'API.
 - **Données personnelles** : détection d'email / téléphone / lien avant l'envoi, compteur en octets UTF-8 (un « é » = 2 octets).
 
@@ -63,7 +63,7 @@ L'interface l'avertit avant l'envoi. S'il publie quand même, 2 modérateurs peu
 Pour que même notre serveur ne puisse pas le faire disparaître. Avec seulement le hash, on prouverait qu'un avis a existé, mais on pourrait le cacher.
 
 **Qui peut supprimer un avis ?**
-Personne. Il n'y a pas de fonction de suppression ni de proxy pour remplacer le code. Le test « has no way to delete a review » le vérifie, et la page *Scénarios refusés* liste toutes les fonctions.
+Personne. Il n'y a pas de fonction de suppression ni de proxy pour remplacer le code. Le test « has no way to delete a review » le vérifie, et on peut lister toutes les fonctions du contrat en direct dans la console Hardhat (voir [DEMO.md](DEMO.md)).
 
 **Et si les modérateurs s'entendent ?**
 Il en faut 2 sur 3 : c'est une hypothèse de confiance, comme le quorum 2f+1 du PBFT. Leurs décisions sont publiques, attribuées et réversibles, et le texte n'est jamais effacé.
@@ -93,7 +93,7 @@ On signe un message à usage unique (nonce), lié au domaine, à la chaîne et �
 Le stockage du texte est l'opération la plus chère (32 octets par emplacement de stockage). C'est pourquoi on limite à 500 octets, et pourquoi on viserait une couche 2 en production.
 
 **Une transaction refusée coûte-t-elle quelque chose ?**
-Oui : quand une transaction est minée puis annulée, les changements d'état sont annulés mais le gas consommé est payé (chapitre 4). Dans l'interface normale, MetaMask simule d'abord et évite l'envoi ; la page *Scénarios refusés* force l'envoi pour le montrer.
+Oui : quand une transaction est minée puis annulée, les changements d'état sont annulés mais le gas consommé est payé (chapitre 4). Dans le site, MetaMask simule d'abord et évite l'envoi. Dans la console Hardhat, on peut envoyer une vraie transaction refusée : elle est minée avec le statut 0, environ 24 800 gas sont payés, et le nombre d'avis ne change pas.
 
 **Quel consensus utilise votre prototype ?**
 Le nœud Hardhat local mine instantanément, sans vrai consensus. Sur Ethereum, ce serait la preuve d'enjeu (validateurs, attestations, finalité après environ 2 époques). L'indexeur prévoit un nombre de confirmations configurable (`CONFIRMATIONS`).

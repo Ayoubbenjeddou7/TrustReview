@@ -1,36 +1,129 @@
 # Script de démonstration (5 minutes)
 
+La plateforme se présente comme en production : aucune page n'est prévue pour la démo. **Les refus se démontrent en direct**, de deux façons :
+
+- **par l'interface**, en utilisant le site comme le ferait un fraudeur (changer de wallet dans MetaMask, profiter d'un onglet resté ouvert). Le site ne bloque rien : c'est **le contrat** qui refuse ;
+- **en contournant le site**, comme un attaquant qui appelle le contrat directement depuis un terminal. Le contrat refuse quand même : les règles ne dépendent pas de notre interface.
+
 ## Avant la soutenance (10 minutes avant)
+
+Lancez ces 4 commandes dans le dossier `C:\Users\Ayoub\Documents\IGL4\Sem1\Blockchain\Projet\TrustReview` :
 
 ```bash
 npm run chain           # terminal 1 (laisser ouvert)
-npm run demo:reset      # terminal 2
-npm run dev:api         # terminal 3
-npm run dev:web         # terminal 4
+npm run demo:reset      # terminal 2 (s'arrête seul ; le garder pour les commandes de la démo)
+npm run dev:api         # terminal 3 (laisser ouvert)
+npm run dev:web         # terminal 4 (laisser ouvert)
 ```
 
-- MetaMask : réseau *Hardhat Local* (31337), comptes #0, #1, #2, #4, #8 importés, historique effacé.
-- Onglets ouverts : http://localhost:5174 (connecté avec le compte **#8 Nour**).
-- Plan B si MetaMask pose problème : `npm run demo:refus` (10 refus du contrat) et `npm test`.
+Ensuite :
+
+- **MetaMask** : réseau *Hardhat Local* (31337), comptes #0 (Admin), #1 (Modérateur 1), #2 (Modérateur 2), #4 (Café Yasmine), #7 (Sarra) et #8 (Nour) importés. Effacez les données d'activité de chaque compte.
+- **Navigateur** : http://localhost:5174, connecté avec **#8 Nour**.
+- **Terminal 5**, ouvert dans `TrustReview\blockchain` : préparez la console « attaquant » (voir plus bas) avant de commencer.
+- **Plan B** si MetaMask pose problème : `npm run demo:refus` (10 refus du contrat), `npm run blocs`, `npm test`.
 
 ## Déroulé
 
 | Temps | Qui | Action | Ce qu'on dit |
 |-------|-----|--------|--------------|
-| 0:00 | Ala Eddine | Page **Commerces** → **Café Yasmine** | « Moyenne calculée par le contrat ; chaque avis porte le badge *Achat vérifié* avec le montant payé. » |
-| 0:30 | Ala Eddine | **Scénario refusé n° 1** : page **Scénarios refusés** → « Écrire un avis sans avoir acheté » | « Nour n'a rien acheté. La transaction est minée, puis le contrat la refuse : `NotBuyer`. Aucun état n'a changé. » |
-| 1:00 | Ala Eddine | Café Yasmine → **Acheter** « Café crème » (0,004 ETH) → signer | « Le paiement passe par le contrat : 98 % au commerçant, 2 % de commission. C'est la preuve d'achat. » |
-| 1:30 | Ala Eddine | **Laisser un avis** → taper un numéro de téléphone | « L'interface prévient : le texte sera public et définitif. » Retirer le numéro, 4★, publier. |
-| 2:00 | Ala Eddine | **Scénario refusé n° 2** : « Laisser un deuxième avis sur le même achat » | « `AlreadyReviewed` : un seul avis par achat. » |
-| 2:20 | Ayoub | MetaMask → compte **#4** (commerçant), se reconnecter → **Scénarios refusés** → « Acheter dans son propre commerce » | « `SelfPurchase` : impossible de s'auto-noter. » |
-| 2:40 | Ayoub | **Espace commerçant** → *Avis sans réponse* → répondre à l'avis de Nour | « Une seule réponse, elle aussi définitive. Le commerçant n'a aucun bouton pour supprimer : la fonction n'existe pas. » Montrer la liste des fonctions en bas de *Scénarios refusés*. |
-| 3:10 | Ayoub | Compte **#1** (modérateur) → **Modération** | « L'avis n° 4 a été masqué par 2 modérateurs sur 3 pour *Données personnelles*. Masqué, pas supprimé. » |
-| 3:30 | Ahmed | **Vérifier un avis** → n° 4 → « afficher le texte conservé dans le contrat » | « Le navigateur lit le contrat directement : le texte existe toujours. » |
-| 3:50 | Ahmed | Terminal : falsifier la base (commande ci-dessous) → **Vérifier** l'avis n° 1 | « 2 écarts détectés : le site ment, la blockchain fait foi. » |
-| 4:20 | Ahmed | `npm run indexer:rebuild` → revérifier | « La base n'est qu'une copie : reconstruite depuis les événements, tout redevient conforme. » |
-| 4:40 | Ahmed | Compte **#0** (admin) → **Administration** → valider « Pâtisserie Les Délices » | « L'admin valide les commerces, mais n'a aucun pouvoir sur les avis. » |
+| 0:00 | Ala Eddine | **Commerces** → **Café Yasmine** | « La moyenne est calculée par le contrat. Chaque avis affiche *Achat vérifié* et le montant payé. » |
+| 0:20 | Ala Eddine | **Acheter** « Café crème » (0,004 ETH) → signer dans MetaMask | « Le paiement passe par le contrat : 98 % pour le commerçant, 2 % de commission. C'est la preuve d'achat. » |
+| 0:50 | Ala Eddine | **Laisser un avis** → taper un numéro de téléphone | « Le site prévient : le texte sera public et définitif. » Retirer le numéro, choisir 4★, publier. |
+| 1:20 | Ala Eddine | **Refus n° 1 : double avis par un onglet resté ouvert** (détail ci-dessous) | « Le site affichait encore le bouton, mais le contrat refuse : `AlreadyReviewed`. Un seul avis par achat. » |
+| 1:50 | Ayoub | **Refus n° 2 : un autre wallet note l'achat de Nour** (détail ci-dessous) | « La session est celle de Nour, mais c'est Sarra qui signe. Le contrat ne connaît que l'adresse qui signe : `NotBuyer`. » |
+| 2:20 | Ayoub | **Refus n° 3 : le commerçant achète chez lui** (détail ci-dessous) | « Le commerçant tente de s'auto-noter : `SelfPurchase`. » |
+| 2:45 | Ayoub | **Refus n° 4 : on contourne le site** (console « attaquant », 3 ou 4 commandes) | « Même sans notre interface, le contrat refuse : `NotBuyer`, `InvalidRating`, `NotModerator`… Et voici toutes les fonctions du contrat : aucune ne supprime un avis. » |
+| 3:30 | Ayoub | MetaMask → **#4 Café Yasmine**, se reconnecter → **Espace commerçant** → *Avis sans réponse* → répondre à l'avis de Nour | « Une seule réponse, elle aussi définitive. Le commerçant n'a aucun moyen de supprimer l'avis. » |
+| 3:50 | Ahmed | MetaMask → **#1 Modérateur**, se reconnecter → **Modération** | « L'avis n° 4 a été masqué par 2 modérateurs sur 3 pour *Données personnelles*. Masqué, pas supprimé. » |
+| 4:05 | Ahmed | **Vérifier un avis** → n° 4 → « afficher le texte conservé dans le contrat » | « Le navigateur lit le contrat directement : le texte existe toujours. » |
+| 4:20 | Ahmed | Terminal : falsifier la base (commande ci-dessous) → **Vérifier** l'avis n° 1 | « 2 écarts : le site ment, la blockchain fait foi. » |
+| 4:40 | Ahmed | `npm run indexer:rebuild` → revérifier | « La base n'est qu'une copie : reconstruite depuis les événements, tout redevient conforme. » |
+| 4:55 | Ahmed | MetaMask → **#0 Admin** → **Administration** → valider « Pâtisserie Les Délices » | « L'admin valide les commerces, mais n'a aucun pouvoir sur les avis. » |
 
-Falsification de la base (étape 3:50) :
+## Les refus en direct, pas à pas
+
+### Refus n° 1 : double avis par un onglet resté ouvert (`AlreadyReviewed`)
+
+Une situation réelle : le client a deux onglets ouverts.
+
+1. **Avant de publier l'avis à 0:50**, ouvrez un **2ᵉ onglet** sur **Mes achats** et cliquez sur **Laisser un avis** pour le café crème. Laissez la fenêtre ouverte.
+2. Revenez au 1ᵉʳ onglet et publiez l'avis normalement (étape 0:50).
+3. Retournez dans le 2ᵉ onglet : la fenêtre est toujours ouverte. Choisissez 5★, écrivez « Deuxième avis », puis cliquez sur **Publier sur la blockchain**.
+4. **Résultat** : « Refusée par le smart contract : AlreadyReviewed. Détecté lors de la simulation : rien n'a été envoyé à la blockchain ».
+
+### Refus n° 2 : un autre wallet note l'achat de Nour (`NotBuyer`)
+
+Un fraudeur utilise le compte de quelqu'un d'autre sur le site, mais signe avec son propre wallet.
+
+1. Nour (#8) achète un **Thé à la menthe**, **sans laisser d'avis**.
+2. Dans MetaMask, passez sur **#7 Sarra**, **sans vous reconnecter** sur le site. Le bandeau « Le compte MetaMask a changé » apparaît : laissez-le.
+3. **Mes achats** (toujours ceux de Nour) → **Laisser un avis** sur le thé → 1★ « Faux avis » → **Publier**.
+4. **Résultat** : `NotBuyer`. L'interface croit que c'est Nour, mais le contrat vérifie `msg.sender`, et c'est Sarra qui signe.
+
+### Refus n° 3 : le commerçant achète chez lui (`SelfPurchase`)
+
+1. Toujours connecté au site en tant que Nour, passez MetaMask sur **#4 Café Yasmine**.
+2. Page **Café Yasmine** → **Acheter** un produit.
+3. **Résultat** : « Refusée par le smart contract : SelfPurchase. Un commerçant ne peut pas acheter dans son propre commerce (et donc pas s'auto-noter) ».
+4. Pour la suite, cliquez sur **Se connecter avec 0x15d3…** dans le bandeau : vous êtes maintenant le commerçant.
+
+### Refus n° 4 : l'attaquant contourne le site (console Hardhat)
+
+**Préparation, avant la soutenance (terminal 5) :**
+
+```bash
+cd C:\Users\Ayoub\Documents\IGL4\Sem1\Blockchain\Projet\TrustReview\blockchain
+npx hardhat console --network localhost
+```
+
+Collez ces 4 lignes **une par une**. Elles chargent le contrat et les comptes de test, et définissent `essai`, qui affiche proprement le refus :
+
+```js
+const { address } = JSON.parse((await import("node:fs")).readFileSync("../backend/src/chain/deployment.json", "utf8"))
+const tr = await ethers.getContractAt("TrustReview", address)
+const [admin, mod1, mod2, mod3, cafe, librairie, amine, sarra, nour] = await ethers.getSigners()
+const essai = (appel) => appel.then(() => "ACCEPTÉ", (e) => "REFUSÉ par le contrat : " + (/custom error .(.*?)\(/.exec(e.message)?.[1] ?? e.message))
+```
+
+**Pendant la démo**, tapez les commandes une par une. `staticCall` exécute réellement le code du contrat, avec l'identité du compte choisi, sans envoyer de transaction :
+
+```js
+await essai(tr.connect(nour).writeReview.staticCall(1, 5, "Faux avis"))   // avis sans achat
+// 'REFUSÉ par le contrat : NotBuyer'
+
+await essai(tr.connect(amine).writeReview.staticCall(1, 5, "Encore un avis"))   // 2e avis sur le même achat
+// 'REFUSÉ par le contrat : AlreadyReviewed'
+
+await essai(tr.connect(sarra).writeReview.staticCall(5, 6, "Six étoiles"))   // note hors 1 à 5
+// 'REFUSÉ par le contrat : InvalidRating'
+
+await essai(tr.connect(cafe).editReview.staticCall(1, 5, "Avis réécrit"))   // modifier l'avis d'un autre
+// 'REFUSÉ par le contrat : NotAuthor'
+
+await essai(tr.connect(nour).voteHide.staticCall(1, 0, 1))   // masquer sans être modérateur
+// 'REFUSÉ par le contrat : NotModerator'
+
+await essai(tr.connect(nour).approveShop.staticCall(3))   // valider un commerce sans être admin
+// 'REFUSÉ par le contrat : OwnableUnauthorizedAccount'
+
+tr.interface.fragments.filter(f => f.type === "function" && f.stateMutability !== "view").map(f => f.name)
+// toutes les fonctions qui modifient l'état : aucune ne supprime un avis
+```
+
+**Si le jury demande une vraie transaction, pas une simulation :** utilisez le compte #5 (Librairie), qui ne sert pas dans MetaMask.
+
+```js
+const tx = await tr.connect(librairie).writeReview(1, 5, "Faux avis")
+const recu = await ethers.provider.getTransactionReceipt(tx.hash)
+recu.status        // 0 → minée mais refusée par le contrat
+recu.gasUsed       // ≈ 24 800 gas payés quand même (chapitre 4)
+await tr.reviewCount()   // inchangé : aucun avis créé
+```
+
+Sur notre nœud local, une transaction refusée est **minée avec le statut 0** : l'état est annulé, mais le gas est consommé. Dans le site, MetaMask simule la transaction avant de l'envoyer, donc rien ne part.
+
+## Falsifier la base (étape 4:20)
 
 ```bash
 docker exec trustreview-db psql -U trustreview -d trustreview -c "UPDATE \"Review\" SET rating = 1, comment = 'Café infect' WHERE id = 1;"
@@ -38,4 +131,4 @@ docker exec trustreview-db psql -U trustreview -d trustreview -c "UPDATE \"Revie
 
 ## Questions probables
 
-Voir [GUIDE-SOUTENANCE.md](GUIDE-SOUTENANCE.md#questions-probables-du-jury).
+Voir [GUIDE-SOUTENANCE.md](GUIDE-SOUTENANCE.md#4-questions-probables-du-jury) et [MAITRISER-LE-PROJET.md](MAITRISER-LE-PROJET.md#14-questions--réponses).

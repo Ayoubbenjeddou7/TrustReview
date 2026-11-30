@@ -11,7 +11,6 @@ import { Merchant } from "./pages/Merchant";
 import { Moderation } from "./pages/Moderation";
 import { Admin } from "./pages/Admin";
 import { Verify } from "./pages/Verify";
-import { Demo } from "./pages/Demo";
 import { Notifications } from "./pages/Notifications";
 
 /** Pages that need a session. Roles are re-checked by the API (read from the contract). */
@@ -47,7 +46,6 @@ export const router = createBrowserRouter([
       { path: "/commerces/:id", element: <ShopPage /> },
       { path: "/verifier", element: <Verify /> },
       { path: "/verifier/:id", element: <Verify /> },
-      { path: "/demo", element: <Demo /> },
       { path: "/mes-achats", element: <RequireSession><MyPurchases /></RequireSession> },
       { path: "/commercant", element: <RequireSession><Merchant /></RequireSession> },
       { path: "/notifications", element: <RequireSession><Notifications /></RequireSession> },

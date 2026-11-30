@@ -25,11 +25,6 @@ export interface RunOptions {
   /** Shown in the confirmation toast, e.g. "Avis publié". */
   label: string;
   send: (contract: Contract, overrides: Overrides) => Promise<ContractTransactionResponse>;
-  /**
-   * Skip MetaMask's gas estimation so that a transaction the contract will
-   * refuse is still mined (demo of a rejected scenario, with a real tx hash).
-   */
-  force?: boolean;
 }
 
 export function useChainTx() {
@@ -61,7 +56,10 @@ export function useChainTx() {
       let tx: ContractTransactionResponse;
       try {
         const contract = new Contract(cfg.contract, contractAbi, await wallet.getSigner());
-        tx = await opts.send(contract, opts.force ? { gasLimit: 600_000n } : {});
+        // The wallet first simulates the call (gas estimation): a transaction the
+        // contract would refuse is stopped here, with the contract's error name,
+        // and nothing is sent.
+        tx = await opts.send(contract, {});
       } catch (err) {
         const d = decodeContractError(err);
         setState(d.kind === "rejected" ? { phase: "rejected", message: d.message } : d.kind === "reverted" ? { phase: "reverted", name: d.name, message: d.message } : { phase: "failed", message: d.message });

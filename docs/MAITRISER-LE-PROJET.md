@@ -68,7 +68,8 @@
 | Le schéma de la base | [backend/prisma/schema.prisma](../backend/prisma/schema.prisma) |
 | Le cycle d'une transaction côté navigateur | [frontend/src/lib/useChainTx.ts](../frontend/src/lib/useChainTx.ts) |
 | La lecture directe du contrat | [frontend/src/lib/contract.ts](../frontend/src/lib/contract.ts), [frontend/src/pages/Verify.tsx](../frontend/src/pages/Verify.tsx) |
-| Les scénarios refusés | [frontend/src/pages/Demo.tsx](../frontend/src/pages/Demo.tsx) |
+| L'affichage d'un refus du contrat dans le site | [frontend/src/lib/contract.ts](../frontend/src/lib/contract.ts) (`decodeContractError`), [frontend/src/components/TxStatus.tsx](../frontend/src/components/TxStatus.tsx) |
+| Les refus démontrés en direct (site + console) | [docs/DEMO.md](DEMO.md) |
 
 ---
 
@@ -208,7 +209,7 @@ Voir le §7. Masquer retire la note de la moyenne (483-485), mais **le texte res
 
 ### Ce qui n'existe pas
 
-Il n'y a aucune fonction `delete`, `remove` ni de réécriture de l'avis d'un autre, et pas de proxy pour remplacer le code. C'est vérifié par le test [TrustReview.test.ts:292](../blockchain/test/TrustReview.test.ts#L292) (« has no way to delete a review ») et affiché en bas de la page *Scénarios refusés* ([Demo.tsx:162](../frontend/src/pages/Demo.tsx#L162)).
+Il n'y a aucune fonction `delete`, `remove` ni de réécriture de l'avis d'un autre, et pas de proxy pour remplacer le code. C'est vérifié par le test [TrustReview.test.ts:292](../blockchain/test/TrustReview.test.ts#L292) (« has no way to delete a review »), et on le montre en direct en listant les fonctions du contrat dans la console Hardhat (§15).
 
 ### Les données d'un avis (struct `Review`)
 
@@ -477,7 +478,7 @@ Commande : `npm --prefix blockchain run gas:report`. Le coût est calculé à 10
 
 **22. Qu'est-ce qu'une attaque par réentrance et comment l'évitez-vous ?** Un contrat malveillant rappelle `withdraw` pendant qu'on lui envoie l'ETH, avant que son solde soit remis à zéro. Notre parade : remise à zéro **avant** l'envoi ([sol:503](../blockchain/contracts/TrustReview.sol#L503)) et `nonReentrant`. C'est testé avec un faux contrat attaquant ([RejectingReceiver.sol](../blockchain/contracts/test/RejectingReceiver.sol)).
 
-**23. Une transaction refusée coûte-t-elle quelque chose ?** Oui, si elle est minée : l'état est annulé, mais le gas consommé est payé (chapitre 4). Normalement, MetaMask simule d'abord la transaction et prévient ; la page *Scénarios refusés* force l'envoi pour le montrer.
+**23. Une transaction refusée coûte-t-elle quelque chose ?** Oui, si elle est minée : l'état est annulé, mais le gas consommé est payé (chapitre 4). Dans le site, MetaMask simule d'abord la transaction et rien n'est envoyé. Dans la console, une vraie transaction refusée est minée avec le statut 0 et coûte environ 24 800 gas, sans créer d'avis (§15).
 
 **24. Pourquoi le serveur n'a-t-il aucune clé ?** S'il en avait une, il deviendrait un point d'attaque et un tiers de confiance. Toutes les actions sont signées par l'utilisateur dans MetaMask.
 
@@ -574,15 +575,18 @@ ethers.id("writeReview(uint256,uint8,string)").slice(0, 10)   // '0xdab80f35'
 ethers.id("ReviewPosted(uint256,uint256,address,uint256,uint8,string)")
 ```
 
-**Lire un avis directement dans le contrat** (même console). L'adresse est dans `frontend/src/lib/contract/deployment.json` :
+**Lire un avis directement dans le contrat** (même console). Ces lignes chargent l'adresse du contrat sans `require`, que la console de Node 24 refuse de mélanger avec `await` :
 
 ```js
-const tr = await ethers.getContractAt("TrustReview", "<adresse du contrat>")
+const { address } = JSON.parse((await import("node:fs")).readFileSync("../backend/src/chain/deployment.json", "utf8"))
+const tr = await ethers.getContractAt("TrustReview", address)
 await tr.getReview(1)          // auteur, note, texte, version, réponse…
 await tr.averageRating(1)      // 400 = 4,00 étoiles
 await tr.getModeration(4, 0)   // l'avis n° 4 : hidden = true, reason = 2 (données personnelles)
 await tr.isModerator("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")   // true (compte #1)
 ```
+
+**Jouer l'attaquant qui contourne le site** (`NotBuyer`, `AlreadyReviewed`, `InvalidRating`, `NotAuthor`, `NotModerator`…, et une vraie transaction refusée de statut 0) : voir la section « Refus n° 4 » de [DEMO.md](DEMO.md).
 
 **Falsifier la base, puis réparer** :
 

@@ -25,7 +25,6 @@ function Nav() {
     { to: "/moderation", label: "Modération", show: !!me?.isModerator },
     { to: "/admin", label: "Administration", show: !!me?.isAdmin },
     { to: "/verifier", label: "Vérifier un avis", show: true },
-    { to: "/demo", label: "Scénarios refusés", show: true },
   ];
   return (
     <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Navigation principale">
@@ -156,11 +155,16 @@ export function Layout() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-[13px] text-muted sm:px-6">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="size-4" /> Prototype IGL4 2026 · réseau local Hardhat · ETH de test uniquement
+            <ShieldCheck className="size-4" /> © 2026 TrustReview · Chaque avis est lié à un achat vérifié et ne peut pas être supprimé.
           </span>
-          <Link to="/verifier" className="link">
-            Vérifier un avis sur la blockchain
-          </Link>
+          <nav className="flex gap-4" aria-label="Liens du pied de page">
+            <Link to="/" className="hover:text-ink">
+              Comment ça marche
+            </Link>
+            <Link to="/verifier" className="link">
+              Vérifier un avis sur la blockchain
+            </Link>
+          </nav>
         </div>
       </footer>
       <TxToaster />
