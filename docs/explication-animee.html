@@ -1,0 +1,1025 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomie de TrustReview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: chapter rail on the left, a live architecture stage on top of the narration, a hash lab below.
+   Palette: TrustReview's paper + indigo; gold is reserved for hashes and blocks; brick only for refusals. */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --sunken: #eeede8;
+  --ink: #1b1d26;
+  --ink-2: #444757;
+  --muted: #6a6d7b;
+  --line: #dddcd5;
+  --accent: #2e3f8f;
+  --accent-soft: #e5e8f6;
+  --gold: #b07d12;
+  --gold-soft: #f8edd2;
+  --mm: #c2621d;
+  --mm-soft: #fbe7d8;
+  --ok: #1f6b4f;
+  --ok-soft: #dff0e8;
+  --bad: #a3402f;
+  --bad-soft: #f6e2dd;
+  --stage: #fbfaf7;
+  --pkt-ink: #ffffff;
+  --grid: #ecebe5;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161d; --surface: #1c1f29; --sunken: #232734; --ink: #ecebf2; --ink-2: #c4c5d2; --muted: #9295a6;
+    --line: #313545; --accent: #9aa8f0; --accent-soft: #262c4a; --gold: #e2b348; --gold-soft: #3a3020;
+    --mm: #f09a5c; --mm-soft: #3d2a1c; --ok: #6fcfa5; --ok-soft: #1c3329; --bad: #f08a77; --bad-soft: #3d2420;
+    --stage: #181b24; --grid: #222634; --pkt-ink: #14161d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161d; --surface: #1c1f29; --sunken: #232734; --ink: #ecebf2; --ink-2: #c4c5d2; --muted: #9295a6;
+  --line: #313545; --accent: #9aa8f0; --accent-soft: #262c4a; --gold: #e2b348; --gold-soft: #3a3020;
+  --mm: #f09a5c; --mm-soft: #3d2a1c; --ok: #6fcfa5; --ok-soft: #1c3329; --bad: #f08a77; --bad-soft: #3d2420;
+  --stage: #181b24; --grid: #222634; --pkt-ink: #14161d; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.top h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin-top: 6px; }
+.top .lede { color: var(--muted); max-width: 62ch; margin-top: 8px; }
+
+/* Main grid */
+.main { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.chapters { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 2px; }
+.chapters h2 { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 10px; }
+.chap { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 6px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.chap .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.chap:hover { background: var(--sunken); color: var(--ink); }
+.chap[aria-current="step"] { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.chap[aria-current="step"] .n { color: var(--accent); }
+@media (max-width: 900px) {
+  .chapters { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: thin; }
+  .chapters h2 { display: none; }
+  .chap { flex: 0 0 auto; grid-template-columns: auto auto; white-space: nowrap; border: 1px solid var(--line); }
+}
+
+.player { display: grid; gap: 16px; min-width: 0; }
+
+/* Stage */
+.stage { background: var(--stage); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.stage svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.grid-line { stroke: var(--grid); stroke-width: 1; }
+.node rect.box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; transition: stroke 0.3s, fill 0.3s, opacity 0.3s; }
+.node text { font-family: var(--font-body); fill: var(--ink); }
+.node .title { font-size: 17px; font-weight: 600; }
+.node .sub { font-size: 12.5px; fill: var(--muted); }
+.node .tag { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.node.on rect.box { stroke: var(--accent); stroke-width: 2.5; }
+.node.dim { opacity: 0.3; }
+.node { transition: opacity 0.35s; }
+.node.mm.on rect.box { stroke: var(--mm); }
+.node.chainbox.on rect.box { stroke: var(--gold); }
+.node .inner { fill: var(--accent-soft); stroke: none; }
+.node .inner-t { font-family: var(--font-mono); font-size: 12px; fill: var(--accent); }
+.dot-ico { fill: var(--accent); }
+.node.mm .dot-ico { fill: var(--mm); }
+.node.db .dot-ico, .node.idx .dot-ico { fill: var(--ok); }
+.node.chainbox .dot-ico, .node.hh .dot-ico { fill: var(--gold); }
+
+.link { fill: none; stroke: var(--line); stroke-width: 2; transition: stroke 0.3s, opacity 0.3s; }
+.link.on { stroke: var(--accent); stroke-dasharray: 6 6; animation: flow 1s linear infinite; }
+.link.dim { opacity: 0.35; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+
+.pkt circle { stroke: var(--surface); stroke-width: 2; }
+.pkt rect { stroke: none; }
+.pkt text { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.k-rest circle, .k-rest rect { fill: var(--accent); } .k-rest text { fill: var(--pkt-ink); }
+.k-sig circle, .k-sig rect { fill: var(--mm); } .k-sig text { fill: var(--pkt-ink); }
+.k-log circle, .k-log rect { fill: var(--ok); } .k-log text { fill: var(--pkt-ink); }
+.k-bad circle, .k-bad rect { fill: var(--bad); } .k-bad text { fill: var(--pkt-ink); }
+.k-hash circle, .k-hash rect { fill: var(--gold); } .k-hash text { fill: var(--pkt-ink); }
+
+.badge rect { stroke-width: 1.5; }
+.badge text { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.b-ok rect { fill: var(--ok-soft); stroke: var(--ok); } .b-ok text { fill: var(--ok); }
+.b-bad rect { fill: var(--bad-soft); stroke: var(--bad); } .b-bad text { fill: var(--bad); }
+.b-hash rect { fill: var(--gold-soft); stroke: var(--gold); } .b-hash text { fill: var(--gold); }
+.b-info rect { fill: var(--accent-soft); stroke: var(--accent); } .b-info text { fill: var(--accent); }
+.b-mm rect { fill: var(--mm-soft); stroke: var(--mm); } .b-mm text { fill: var(--mm); }
+.badge { animation: pop 0.35s ease-out both; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+
+.blk rect { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
+.blk .num { font-family: var(--font-mono); font-size: 13px; font-weight: 500; fill: var(--ink); }
+.blk .h { font-family: var(--font-mono); font-size: 10px; fill: var(--gold); }
+.blk .lbl { font-family: var(--font-body); font-size: 10.5px; fill: var(--muted); }
+.blk.new { animation: slidein 0.6s ease-out both; }
+@keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
+.blk.bad rect { fill: var(--bad-soft); stroke: var(--bad); }
+.blk.bad .h { fill: var(--bad); }
+.chain-arrow { stroke: var(--gold); stroke-width: 1.5; fill: none; }
+.chain-arrow.bad { stroke: var(--bad); stroke-dasharray: 3 3; }
+.chain-cap { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 500; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn svg { width: 16px; height: 16px; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.spacer { flex: 1; }
+.progress { height: 4px; background: var(--sunken); border-radius: 2px; overflow: hidden; }
+.progress div { height: 100%; width: 0; background: var(--accent); transition: width 0.4s; }
+select.btn { padding-right: 8px; }
+
+/* Caption + detail */
+.caption { display: grid; gap: 8px; }
+.caption .kicker { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.caption h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; }
+.narr { font-size: 16.5px; line-height: 1.7; max-width: 75ch; color: var(--ink-2); }
+.narr span { transition: background 0.2s, color 0.2s; border-radius: 3px; }
+.narr span.now { background: var(--accent-soft); color: var(--ink); }
+.voice-note { font-size: 13px; color: var(--muted); }
+
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.detail h3 { font-size: 15px; }
+.detail table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.detail th, .detail td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.detail th { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.detail td code { word-break: break-all; }
+.tbl { overflow-x: auto; }
+.hashv { font-family: var(--font-mono); color: var(--gold); word-break: break-all; }
+.formula { font-family: var(--font-mono); font-size: 15px; background: var(--gold-soft); color: var(--ink); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+.coderef { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 6px; background: var(--sunken); color: var(--muted); transition: background 0.3s, color 0.3s; }
+.checks li::before { content: "·"; font-weight: 600; text-align: center; }
+.checks li.ok { background: var(--ok-soft); color: var(--ink); }
+.checks li.ok::before { content: "✓"; color: var(--ok); }
+.checks li.ko { background: var(--bad-soft); color: var(--ink); }
+.checks li.ko::before { content: "✗"; color: var(--bad); }
+.checks li code { font-size: 12px; color: var(--muted); }
+.note { font-size: 13.5px; color: var(--muted); }
+.pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; }
+.pipe span { border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; background: var(--sunken); }
+.pipe .arr { border: 0; background: none; color: var(--muted); padding: 0; }
+.pipe .g { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
+
+/* Lab */
+.lab { display: grid; gap: 18px; border-top: 1px solid var(--line); padding-top: 28px; }
+.lab > header h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 3vw, 30px); }
+.lab > header p { color: var(--muted); margin-top: 6px; max-width: 70ch; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.tool h3 { font-size: 16px; }
+.tool p.d { font-size: 13.5px; color: var(--muted); }
+.tool label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.tool input[type="text"], .tool textarea { width: 100%; font-family: var(--font-mono); font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.tool textarea { resize: vertical; min-height: 64px; }
+.out { font-family: var(--font-mono); font-size: 13px; background: var(--sunken); border-radius: 6px; padding: 9px 10px; word-break: break-all; }
+.out b { color: var(--gold); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; font-family: var(--font-mono); font-size: 12px; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.diffline { font-family: var(--font-mono); font-size: 13px; word-break: break-all; line-height: 1.6; }
+.diffline .x { background: var(--gold-soft); color: var(--gold); border-radius: 2px; }
+
+.minichain { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.mb { border: 1.5px solid var(--gold); background: var(--gold-soft); border-radius: 10px; padding: 12px; display: grid; gap: 6px; font-size: 13px; transition: background 0.3s, border-color 0.3s; min-width: 0; }
+.mb.bad { border-color: var(--bad); background: var(--bad-soft); }
+.mb .row { font-family: var(--font-mono); font-size: 12px; word-break: break-all; color: var(--ink-2); }
+.mb .row span { color: var(--muted); }
+.mb .st { font-size: 12.5px; font-weight: 600; color: var(--ok); }
+.mb.bad .st { color: var(--bad); }
+.mb input { width: 100%; font-family: var(--font-body); font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+
+footer.end { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .link.on { animation: none; }
+  .badge, .blk.new { animation: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">TrustReview · Projet Blockchain IGL4 2026</p>
+      <h1>Anatomie de TrustReview</h1>
+      <p class="lede">Ce qui se passe vraiment quand on se connecte, achète, note ou modère : qui parle à qui, ce qui part sur la blockchain, et où se fait chaque hash. Avancez étape par étape ou lancez la lecture commentée.</p>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="chapters" aria-label="Étapes">
+      <h2>Étapes</h2>
+      <div id="chapters" style="display:contents"></div>
+    </nav>
+
+    <section class="player" aria-label="Animation commentée">
+      <div class="stage">
+        <svg id="stage" viewBox="0 0 1000 560" role="img" aria-label="Architecture de TrustReview : navigateur, MetaMask, serveur, indexeur, PostgreSQL et nœud Hardhat avec sa chaîne de blocs"></svg>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="prev" type="button" aria-label="Étape précédente"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.5 2.5 4.5 8l6 5.5z"/></svg>Précédente</button>
+        <button class="btn primary" id="play" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" id="playIco"><path d="M4 2.5v11l9-5.5z"/></svg><span id="playTxt">Lecture commentée</span></button>
+        <button class="btn" id="next" type="button" aria-label="Étape suivante">Suivante<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.5 2.5 11.5 8l-6 5.5z"/></svg></button>
+        <button class="btn" id="replay" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg>Rejouer</button>
+        <span class="spacer"></span>
+        <button class="btn" id="voice" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Voix</button>
+        <label class="note" for="speed">Vitesse</label>
+        <select class="btn" id="speed">
+          <option value="0.8">0,8×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.2">1,2×</option>
+          <option value="1.5">1,5×</option>
+        </select>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+      <div class="caption">
+        <p class="kicker" id="kicker"></p>
+        <h2 id="stitle"></h2>
+        <p class="narr" id="narr" aria-live="polite"></p>
+        <p class="voice-note" id="voiceNote" hidden></p>
+      </div>
+
+      <div class="detail" id="detail"></div>
+    </section>
+  </div>
+
+  <section class="lab" id="laboratoire" aria-label="Laboratoire du hash">
+    <header>
+      <p class="eyebrow">Laboratoire</p>
+      <h2>Calculez vous-même les hash du projet</h2>
+      <p>Ces outils calculent un vrai Keccak-256, la fonction de hachage d'Ethereum, directement dans votre navigateur. Les valeurs obtenues sont celles que le contrat, MetaMask et ethers utilisent.</p>
+    </header>
+
+    <div class="tools">
+      <div class="tool">
+        <h3>Keccak-256 et effet d'avalanche</h3>
+        <p class="d">Changez une seule lettre : environ la moitié des caractères du hash changent.</p>
+        <label for="h1in">Texte A</label>
+        <input type="text" id="h1in" value="Excellent café crème, je recommande !">
+        <label for="h2in">Texte B (presque identique)</label>
+        <input type="text" id="h2in" value="Excellent café crème, je recommande ?">
+        <div class="out">A → <b id="h1out"></b></div>
+        <div class="out">B → <b id="h2out"></b></div>
+        <p class="diffline" id="hdiff"></p>
+      </div>
+
+      <div class="tool">
+        <h3>Sélecteurs, événements et erreurs</h3>
+        <p class="d">Le Keccak-256 d'une signature de fonction donne son sélecteur (4 premiers octets), celui d'un événement son topic0, celui d'une erreur son code.</p>
+        <label for="sigin">Signature</label>
+        <input type="text" id="sigin" value="NotBuyer()">
+        <div class="chips" id="sigchips"></div>
+        <div class="out">keccak256 → <b id="sigfull"></b></div>
+        <div class="out">4 premiers octets → <b id="sig4"></b></div>
+        <p class="note" id="sigmeaning"></p>
+      </div>
+
+      <div class="tool">
+        <h3>Message de connexion signé</h3>
+        <p class="d">MetaMask ne signe pas le texte brut : il hache d'abord « \x19Ethereum Signed Message:\n » + longueur en octets + message (EIP-191).</p>
+        <label for="msgin">Message</label>
+        <textarea id="msgin">localhost:5174 vous demande de vous connecter avec votre compte Ethereum :
+Nonce: 9f2c41d0a7b84e3c</textarea>
+        <div class="out">longueur en octets → <b id="msglen"></b></div>
+        <div class="out">hash signé par MetaMask → <b id="msghash"></b></div>
+      </div>
+    </div>
+
+    <div class="tool">
+      <h3>Mini-chaîne : cassez-la vous-même</h3>
+      <p class="d">Modèle simplifié : ici, hash du bloc = keccak256(numéro + parentHash + données). Le vrai en-tête Ethereum contient plus de champs (voir l'étape 4 et <code>npm run blocs</code>), mais le principe est le même. Modifiez les données d'un bloc : son hash change, le bloc suivant ne pointe plus vers lui, et toute la suite devient invalide.</p>
+      <div class="minichain" id="minichain"></div>
+      <div class="controls"><button class="btn" id="remine" type="button">Recalculer toute la chaîne (ce que devrait faire un tricheur)</button><button class="btn" id="resetchain" type="button">Remettre les données d'origine</button></div>
+      <p class="note">Sur un vrai réseau, recalculer ne suffit pas : les autres nœuds gardent la chaîne d'origine, et le consensus (preuve d'enjeu sur Ethereum) rend la réécriture pratiquement impossible.</p>
+    </div>
+  </section>
+
+  <footer class="end">Valeurs réelles relevées sur notre nœud de démonstration (bloc n° 46, avis n° 1). Elles changent à chaque <code>npm run demo:reset</code>, la méthode non. Voir aussi <code>docs/MAITRISER-LE-PROJET.md</code>.</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ───────────── Keccak-256 (the Ethereum variant), self-contained ─────────────
+   Keccak-f[1600] permutation over 25 lanes of 64 bits, sponge with a rate of
+   136 bytes and Keccak padding (0x01 … 0x80). Not the NIST SHA3-256 padding. */
+const RC = [0x1n, 0x8082n, 0x800000000000808an, 0x8000000080008000n, 0x808bn, 0x80000001n, 0x8000000080008081n, 0x8000000000008009n,
+  0x8an, 0x88n, 0x80008009n, 0x8000000an, 0x8000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n,
+  0x8000000000008002n, 0x8000000000000080n, 0x800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x80000001n, 0x8000000080008008n];
+const ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]];
+const M64 = (1n << 64n) - 1n;
+const rotl = (v, n) => (n === 0 ? v : ((v << BigInt(n)) | (v >> BigInt(64 - n))) & M64);
+function keccakF(A) {
+  for (let r = 0; r < 24; r++) {
+    const C = [0, 1, 2, 3, 4].map((x) => A[x] ^ A[x + 5] ^ A[x + 10] ^ A[x + 15] ^ A[x + 20]);
+    const D = [0, 1, 2, 3, 4].map((x) => C[(x + 4) % 5] ^ rotl(C[(x + 1) % 5], 1));
+    for (let i = 0; i < 25; i++) A[i] ^= D[i % 5];
+    const B = new Array(25);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rotl(A[x + 5 * y], ROT[x][y]);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) A[x + 5 * y] = B[x + 5 * y] ^ (~B[((x + 1) % 5) + 5 * y] & M64 & B[((x + 2) % 5) + 5 * y]);
+    A[0] ^= RC[r];
+  }
+}
+function keccak256Hex(bytes) {
+  const rate = 136, len = bytes.length, padLen = rate - (len % rate);
+  const p = new Uint8Array(len + padLen);
+  p.set(bytes); p[len] ^= 0x01; p[p.length - 1] ^= 0x80;
+  const A = new Array(25).fill(0n);
+  for (let off = 0; off < p.length; off += rate) {
+    for (let i = 0; i < rate / 8; i++) {
+      let v = 0n;
+      for (let b = 7; b >= 0; b--) v = (v << 8n) | BigInt(p[off + i * 8 + b]);
+      A[i] ^= v;
+    }
+    keccakF(A);
+  }
+  let out = "";
+  for (let i = 0; i < 4; i++) { let v = A[i]; for (let b = 0; b < 8; b++) { out += Number(v & 0xffn).toString(16).padStart(2, "0"); v >>= 8n; } }
+  return out;
+}
+const utf8 = new TextEncoder();
+const k256 = (input) => "0x" + keccak256Hex(typeof input === "string" ? utf8.encode(input) : input);
+
+/* ───────────── Real values from our demo node ───────────── */
+const REAL = {
+  block: "46",
+  blockHash: "0xf309a35caebcab30d0dfd6ef9ac004ab6542e23e494b1445e4e16d328dea179d",
+  parentHash: "0x70e127cebf8a6b16b7baf7a727f0c3b5a4346db61720b3751f534adbbc042b15",
+  txHash: "0x954cc61f4724f7378c067f5dfc95f8f15b20e0a4095671d41091875006406c19",
+  from: "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+  to: "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  gas: "237 982",
+  selWrite: "0xdab80f35",
+  selBuy: "0xd96a094a",
+  topicReview: "0x0001b61704efa7b8ef3f1a77b4cc31dbb7366ef5f080c6dda6bc382c29fefa20",
+  errNotBuyer: "0x472e017e",
+};
+const short = (h, a = 6, b = 4) => h.slice(0, a + 2) + "…" + h.slice(-b);
+
+/* ───────────── Stage geometry ───────────── */
+const NODES = {
+  nav:  { x: 40,  y: 46,  w: 215, h: 118, title: "Navigateur", sub: ["Site React · ethers.js", "affiche, prépare les appels"], cls: "" },
+  mm:   { x: 40,  y: 262, w: 215, h: 96,  title: "MetaMask", sub: ["garde la clé privée", "signe messages et transactions"], cls: "mm" },
+  api:  { x: 395, y: 46,  w: 215, h: 118, title: "Serveur API", sub: ["Express · aucune clé", "connexion, recherche, stats"], cls: "" },
+  idx:  { x: 395, y: 262, w: 215, h: 96,  title: "Indexeur", sub: ["lit les événements", "seul à écrire la copie"], cls: "idx" },
+  db:   { x: 395, y: 432, w: 215, h: 96,  title: "PostgreSQL", sub: ["copie de la blockchain", "reconstructible"], cls: "db" },
+  hh:   { x: 745, y: 46,  w: 225, h: 150, title: "Nœud Hardhat", sub: ["Ethereum local · chain 31337", "EVM : exécute le contrat"], cls: "hh", inner: "TrustReview.sol" },
+};
+const CHAIN = { x: 690, y: 300, w: 285, h: 228 };
+const LINKS = {
+  "nav-api":  "M255,100 H395",
+  "nav-mm":   "M147,164 V262",
+  "mm-hh":    "M255,312 H330 V226 H857 V196",
+  "nav-hh":   "M147,46 V20 H857 V46",
+  "api-hh":   "M610,100 H745",
+  "idx-hh":   "M610,300 H700 V160 H745",
+  "idx-db":   "M502,358 V432",
+  "api-db":   "M395,140 H372 V480 H395",
+  "api-idx":  "M560,164 V262",
+  "hh-chain": "M940,196 V300",
+};
+
+const svg = $("stage");
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const txt = (s, attrs, parent) => { const t = el("text", attrs, parent); t.textContent = s; return t; };
+
+// background grid
+const gGrid = el("g", {}, svg);
+for (let x = 0; x <= 1000; x += 40) el("line", { x1: x, y1: 0, x2: x, y2: 560, class: "grid-line" }, gGrid);
+for (let y = 0; y <= 560; y += 40) el("line", { x1: 0, y1: y, x2: 1000, y2: y, class: "grid-line" }, gGrid);
+
+const gLinks = el("g", {}, svg);
+const linkEls = {};
+for (const [id, d] of Object.entries(LINKS)) linkEls[id] = el("path", { d, class: "link", id: "L-" + id }, gLinks);
+
+const gNodes = el("g", {}, svg);
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const g = el("g", { class: "node " + n.cls, "data-id": id }, gNodes);
+  el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 10, class: "box" }, g);
+  el("circle", { cx: n.x + 20, cy: n.y + 24, r: 5, class: "dot-ico" }, g);
+  txt(n.title, { x: n.x + 34, y: n.y + 30, class: "title" }, g);
+  n.sub.forEach((s, i) => txt(s, { x: n.x + 18, y: n.y + 56 + i * 19, class: "sub" }, g));
+  if (n.inner) {
+    el("rect", { x: n.x + 14, y: n.y + n.h - 44, width: n.w - 28, height: 30, rx: 6, class: "inner" }, g);
+    txt(n.inner, { x: n.x + 26, y: n.y + n.h - 24, class: "inner-t" }, g);
+  }
+  nodeEls[id] = g;
+}
+// chain box
+const gChain = el("g", { class: "node chainbox", "data-id": "chain" }, gNodes);
+el("rect", { x: CHAIN.x, y: CHAIN.y, width: CHAIN.w, height: CHAIN.h, rx: 10, class: "box" }, gChain);
+el("circle", { cx: CHAIN.x + 20, cy: CHAIN.y + 24, r: 5, class: "dot-ico" }, gChain);
+txt("Chaîne de blocs", { x: CHAIN.x + 34, y: CHAIN.y + 30, class: "title" }, gChain);
+txt("chaque bloc contient le hash du précédent", { x: CHAIN.x + 18, y: CHAIN.y + 52, class: "sub" }, gChain);
+const gBlocks = el("g", {}, gChain);
+nodeEls.chain = gChain;
+
+const gFx = el("g", {}, svg); // packets + badges
+
+/* ───────────── Chain model on the stage ───────────── */
+let blocks = [];
+const fakeHash = (seed) => k256("bloc " + seed);
+function resetBlocks() {
+  blocks = [0, 1, 2, 3].map((n) => ({ n, label: n === 0 ? "genesis" : n === 1 ? "contrat" : n === 2 ? "commerce" : "produit", hash: fakeHash(n), bad: false, isNew: false }));
+}
+function addBlock(label) {
+  const last = blocks[blocks.length - 1];
+  blocks.push({ n: last.n + 1, label, hash: fakeHash(last.n + 1 + label), bad: false, isNew: true });
+  renderBlocks();
+}
+function renderBlocks() {
+  gBlocks.textContent = "";
+  const shown = blocks.slice(-4);
+  shown.forEach((b, i) => {
+    const x = CHAIN.x + 16 + i * 67, y = CHAIN.y + 78;
+    const g = el("g", { class: "blk" + (b.bad ? " bad" : "") + (b.isNew && i === shown.length - 1 ? " new" : "") }, gBlocks);
+    el("rect", { x, y, width: 56, height: 96, rx: 7 }, g);
+    txt("#" + b.n, { x: x + 8, y: y + 22, class: "num" }, g);
+    txt(b.hash.slice(2, 8), { x: x + 8, y: y + 44, class: "h" }, g);
+    txt(b.hash.slice(-6), { x: x + 8, y: y + 58, class: "h" }, g);
+    txt(b.label, { x: x + 8, y: y + 84, class: "lbl" }, g);
+    if (i > 0) {
+      const bad = b.bad && shown[i - 1].bad;
+      el("path", { d: `M${x - 11},${y + 48} h8 m-4,-4 l4,4 l-4,4`, class: "chain-arrow" + (b.bad ? " bad" : "") }, gBlocks);
+    }
+  });
+  blocks.forEach((b) => (b.isNew = false));
+  txt("→ parentHash = hash du bloc précédent", { x: CHAIN.x + 16, y: CHAIN.y + 206, class: "chain-cap" }, gBlocks);
+}
+
+/* ───────────── Effects ───────────── */
+let speed = 1;
+const sleep = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 120) : ms / speed));
+
+function setFocus(ids, links) {
+  for (const [id, g] of Object.entries(nodeEls)) {
+    g.classList.toggle("on", ids.includes(id));
+    g.classList.toggle("dim", ids.length > 0 && !ids.includes(id));
+  }
+  for (const [id, p] of Object.entries(linkEls)) {
+    p.classList.toggle("on", links.includes(id));
+    p.classList.toggle("dim", links.length > 0 && !links.includes(id));
+  }
+}
+
+function badge(at, text, kind = "info", slot = 0) {
+  const n = at === "chain" ? { x: CHAIN.x, y: CHAIN.y, w: CHAIN.w } : NODES[at];
+  const w = Math.max(60, text.length * 7.4 + 20);
+  const x = Math.min(990 - w, n.x + n.w - w + 12);
+  const y = n.y - 14 + slot * 30;
+  const g = el("g", { class: "badge b-" + kind }, gFx);
+  el("rect", { x, y, width: w, height: 24, rx: 12 }, g);
+  txt(text, { x: x + 10, y: y + 16 }, g);
+  return g;
+}
+
+function packet(linkId, label, kind = "rest", reverse = false) {
+  const path = linkEls[linkId];
+  const len = path.getTotalLength();
+  const g = el("g", { class: "pkt k-" + kind }, gFx);
+  const w = label.length * 7.3 + 16;
+  const r = el("rect", { width: w, height: 22, rx: 11 }, g);
+  const t = txt(label, {}, g);
+  const c = el("circle", { r: 7 }, g);
+  const dur = reduceMotion ? 1 : 1300 / speed;
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const p = path.getPointAtLength((reverse ? 1 - e : e) * len);
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+      const lx = Math.max(4, Math.min(996 - w, p.x - w / 2)), ly = Math.max(2, p.y - 34);
+      r.setAttribute("x", lx); r.setAttribute("y", ly);
+      t.setAttribute("x", lx + 8); t.setAttribute("y", ly + 15);
+      if (k < 1) requestAnimationFrame(step);
+      else setTimeout(() => { g.remove(); resolve(); }, 250);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function clearFx() { gFx.textContent = ""; }
+
+/* ───────────── Scenes ───────────── */
+const checksHtml = (items) => `<ul class="checks" id="checks">${items.map(([t, c]) => `<li><span>${t}</span><code>${c}</code></li>`).join("")}</ul>`;
+const markCheck = (i, ok = true) => { const li = document.querySelectorAll("#checks li")[i]; if (li) li.classList.add(ok ? "ok" : "ko"); };
+
+const SCENES = [
+  {
+    t: "Vue d'ensemble",
+    focus: ["nav", "mm", "api", "idx", "db", "hh", "chain"],
+    links: Object.keys(LINKS),
+    narr: "TrustReview est fait de quatre parties. Le navigateur affiche le site, et il parle à MetaMask, qui garde la clé privée de l'utilisateur. Le serveur, une API Express, ne possède aucune clé : il ne peut rien écrire sur la blockchain. La blockchain, c'est le nœud Hardhat : il exécute notre contrat TrustReview et range chaque transaction dans un bloc. Enfin, l'indexeur recopie les événements du contrat dans PostgreSQL, qui n'est qu'une copie.",
+    detail: `<h3>Qui fait quoi</h3><div class="tbl"><table><tr><th>Composant</th><th>Peut</th><th>Ne peut pas</th></tr>
+      <tr><td>Navigateur</td><td>Afficher, préparer les appels au contrat, lire le contrat en direct</td><td>Signer (c'est MetaMask)</td></tr>
+      <tr><td>MetaMask</td><td>Garder la clé privée, signer messages et transactions</td><td>Agir sans votre clic</td></tr>
+      <tr><td>Serveur API</td><td>Connexion, recherche, statistiques, logos, signalements</td><td>Écrire sur la blockchain (aucune clé)</td></tr>
+      <tr><td>Indexeur</td><td>Lire les événements et écrire la copie</td><td>Inventer une donnée absente de la chaîne</td></tr>
+      <tr><td>PostgreSQL</td><td>Servir vite la copie</td><td>Faire foi : la blockchain fait foi</td></tr>
+      <tr><td>Nœud Hardhat</td><td>Exécuter le contrat, créer les blocs</td><td>Modifier un bloc passé</td></tr></table></div>`,
+    actions: [
+      () => badge("nav", "site", "info"), () => badge("mm", "clé privée", "mm"),
+      () => badge("api", "aucune clé", "info"), () => badge("hh", "contrat + blocs", "hash"),
+      () => badge("idx", "recopie", "ok"), () => badge("db", "copie", "ok"),
+    ],
+  },
+  {
+    t: "La blockchain du projet",
+    focus: ["hh", "chain"], links: ["hh-chain"],
+    narr: "Notre blockchain est un vrai réseau Ethereum, mais local : un seul nœud Hardhat, avec le numéro de chaîne 31337. C'est un registre que l'on peut seulement allonger. Chaque transaction acceptée est exécutée par la machine virtuelle d'Ethereum, puis rangée dans un nouveau bloc. Hardhat crée un bloc par transaction, immédiatement : c'est le minage automatique. Sur le vrai réseau Ethereum, un validateur tiré au sort propose un bloc toutes les douze secondes, et les autres l'attestent.",
+    detail: `<h3>Notre réseau local et le vrai réseau</h3><div class="tbl"><table><tr><th></th><th>Notre démo (Hardhat)</th><th>Ethereum</th></tr>
+      <tr><td>Nœuds</td><td>1, sur votre PC</td><td>Des milliers</td></tr>
+      <tr><td>Création des blocs</td><td>Un bloc par transaction, instantané</td><td>Un bloc toutes les 12 s, proposé par un validateur</td></tr>
+      <tr><td>Consensus</td><td>Aucun (un seul nœud)</td><td>Preuve d'enjeu : attestations, finalité après ~2 époques (≈ 13 min)</td></tr>
+      <tr><td>Monnaie</td><td>ETH de test, 10 000 par compte</td><td>ETH réel</td></tr>
+      <tr><td>Remise à zéro</td><td><code>npm run chain</code> repart du bloc 0</td><td>Impossible</td></tr></table></div>
+      <p class="note">Chapitres 1, 4 et 5 du cours : registre distribué en ajout seul, EVM, preuve d'enjeu.</p>`,
+    actions: [() => { resetBlocks(); blocks = blocks.slice(0, 1); renderBlocks(); }, () => addBlock("contrat"), () => addBlock("commerce"), () => addBlock("produit"), () => badge("chain", "registre en ajout seul", "hash")],
+  },
+  {
+    t: "Anatomie d'un bloc",
+    focus: ["chain"], links: [],
+    narr: "Un bloc a deux parties : un en-tête qui résume tout, et un corps qui contient les transactions. Dans l'en-tête, on trouve le numéro, l'horodatage, et le hash du bloc précédent. On y trouve surtout trois racines. La racine des transactions résume toutes les transactions du bloc, comme la racine de Merkle vue au chapitre 2. La racine de l'état résume tout l'état d'Ethereum, y compris le stockage de notre contrat, donc nos avis.",
+    detail: `<h3>Le bloc n° ${REAL.block} de notre nœud : celui qui contient l'avis n° 1</h3><div class="tbl"><table><tr><th>Champ de l'en-tête</th><th>Valeur</th><th>Rôle</th></tr>
+      <tr><td>number</td><td class="mono">${REAL.block}</td><td>Position dans la chaîne</td></tr>
+      <tr><td>parentHash</td><td class="hashv">${REAL.parentHash}</td><td>Hash du bloc 45 : le chaînage</td></tr>
+      <tr><td>transactionsRoot</td><td class="mono">0xf1cb0d19…22087f</td><td>Racine de l'arbre des transactions (Merkle)</td></tr>
+      <tr><td>stateRoot</td><td class="mono">0xe8eed976…8c8917</td><td>Racine de tout l'état : soldes, stockage du contrat, avis</td></tr>
+      <tr><td>receiptsRoot, logsBloom</td><td class="mono">…</td><td>Résumé des reçus et des événements (ReviewPosted)</td></tr>
+      <tr><td>timestamp, gasUsed, baseFeePerGas</td><td class="mono">…</td><td>Date, gas consommé (${REAL.gas} pour l'avis), prix de base</td></tr>
+      </table></div><p class="note">Corps du bloc : une seule transaction, <span class="mono">${short(REAL.txHash)}</span>, envoyée par Amine (${short(REAL.from, 4, 4)}) au contrat (${short(REAL.to, 4, 4)}).</p>`,
+    actions: [() => { if (blocks.length < 4) { resetBlocks(); renderBlocks(); } }, () => badge("chain", "en-tête + transactions", "hash"), () => badge("chain", "racines : transactions, état", "hash", 1)],
+  },
+  {
+    t: "Comment se calcule le hash d'un bloc",
+    focus: ["chain", "hh"], links: ["hh-chain"],
+    narr: "Le hash d'un bloc est le Keccak-256 de son en-tête, encodé en RLP, le format binaire d'Ethereum. On ne hache que l'en-tête, car les transactions y sont déjà résumées par leur racine. Sur notre nœud, nous avons recalculé ce hash nous-mêmes, et nous avons retrouvé exactement celui du nœud : c'est ce que montre la commande npm run blocs. Ce hash est ensuite recopié dans le bloc suivant, sous le nom parentHash.",
+    detail: `<h3>De l'en-tête au hash</h3>
+      <div class="pipe"><span>parentHash, stateRoot, transactionsRoot, number, timestamp…</span><span class="arr">→</span><span>RLP (octets)</span><span class="arr">→</span><span class="g">keccak256</span><span class="arr">→</span><span class="g">hash du bloc</span><span class="arr">→</span><span>parentHash du bloc suivant</span></div>
+      <div class="formula">hash(bloc ${REAL.block}) = keccak256( RLP(en-tête) )<br>= <span class="hashv">${REAL.blockHash}</span></div>
+      <p class="note">Vérifié en direct : <code>npm run blocs</code> recalcule le hash des blocs et affiche « = hash du nœud ✓ ». Bitcoin, lui, utilise un double SHA-256 (chapitre 3).</p>
+      <p class="coderef">blockchain/scripts/blocs.ts : headerFields() puis keccak256(encodeRlp(...))</p>`,
+    actions: [() => badge("chain", "RLP(en-tête)", "hash"), () => badge("chain", "keccak256 → hash du bloc", "hash", 1), () => addBlock("suivant"), () => badge("chain", "recopié en parentHash", "ok", 2)],
+  },
+  {
+    t: "Chaînage et effet domino",
+    focus: ["chain"], links: [],
+    narr: "Changeons un seul octet dans un ancien bloc. Son hash change complètement : c'est l'effet d'avalanche. Mais le bloc suivant contient toujours l'ancien hash. La chaîne est cassée, et tous les blocs suivants deviennent invalides. Pour tricher, il faudrait recalculer tous les blocs suivants et convaincre le reste du réseau, ce que le consensus rend pratiquement impossible. Essayez vous-même avec la mini-chaîne du laboratoire, en bas de la page.",
+    detail: `<h3>Ce qui garantit nos avis</h3>
+      <p>Le texte d'un avis est à deux endroits du bloc : dans les données de sa transaction (couvertes par <code>transactionsRoot</code>) et dans le stockage du contrat (couvert par <code>stateRoot</code>). Modifier un avis passé changerait ces racines, donc le hash de son bloc, donc tous les blocs suivants.</p>
+      <p class="note">Notre indexeur s'en sert aussi : il compare le hash du bloc genesis enregistré au déploiement avec celui du nœud, et se met en pause s'ils diffèrent (chaîne redémarrée).</p>
+      <p class="coderef">backend/src/chain/indexer/indexer.ts : chainLooksSame()</p>`,
+    actions: [
+      () => { if (blocks.length < 4) { resetBlocks(); } blocks.forEach((b) => (b.bad = false)); renderBlocks(); },
+      () => { const s = blocks.slice(-4); s[1].hash = k256("falsifié"); s[1].bad = true; renderBlocks(); return badge("chain", "1 octet modifié → nouveau hash", "bad"); },
+      () => { const s = blocks.slice(-4); s[2].bad = true; renderBlocks(); return badge("chain", "parentHash ne correspond plus", "bad", 1); },
+      () => { const s = blocks.slice(-4); s[3].bad = true; renderBlocks(); return badge("chain", "toute la suite est invalide", "bad", 2); },
+    ],
+  },
+  {
+    t: "Connexion par signature",
+    focus: ["nav", "mm", "api", "db"], links: ["nav-api", "nav-mm", "api-db"],
+    narr: "Pour se connecter, il n'y a ni email ni mot de passe. Le navigateur demande un message au serveur. Ce message contient le site, l'adresse, la chaîne, un nonce aléatoire et une date d'expiration. MetaMask hache ce message avec un préfixe Ethereum, puis le signe avec la clé privée, sans rien envoyer à la blockchain. Le serveur hache le même message et retrouve, grâce à la signature, l'adresse qui a signé. Si c'est la bonne, il brûle le nonce et ouvre une session dans un cookie illisible par JavaScript.",
+    detail: `<h3>Les étapes et le code</h3>${checksHtml([
+      ["Le navigateur demande un message (nonce aléatoire de 128 bits, valable 5 min)", "auth.service.ts:49"],
+      ["MetaMask hache le message avec le préfixe EIP-191 et le signe (ECDSA)", "frontend/src/lib/auth.ts:41"],
+      ["Le serveur re-hache et retrouve l'adresse du signataire : verifyMessage", "auth.service.ts:68"],
+      ["Le nonce est brûlé de façon atomique : pas de rejeu possible", "auth.service.ts:77"],
+      ["Session JWT dans un cookie httpOnly ; rôles relus sur le contrat", "auth.middleware.ts:37"],
+    ])}<p class="note">Seul endroit de notre code où un hash sert directement à une décision de sécurité : <span class="coderef">verifyMessage</span>, ligne 68. Essayez le hash signé dans le laboratoire.</p>`,
+    actions: [
+      () => packet("nav-api", "POST /auth/nonce", "rest"),
+      () => packet("api-db", "nonce enregistré", "rest"),
+      () => { markCheck(0); return packet("nav-api", "message + nonce", "rest", true); },
+      () => packet("nav-mm", "signer le message", "sig"),
+      () => { markCheck(1); return badge("mm", "keccak256(préfixe+msg) → ECDSA", "mm"); },
+      () => packet("nav-mm", "signature", "sig", true),
+      () => packet("nav-api", "POST /auth/verify", "rest"),
+      () => { markCheck(2); return badge("api", "verifyMessage ✓", "ok"); },
+      () => { markCheck(3); return packet("api-db", "nonce brûlé + session", "rest"); },
+      () => { markCheck(4); return packet("nav-api", "cookie httpOnly", "rest", true); },
+    ],
+  },
+  {
+    t: "Un achat : la transaction",
+    focus: ["nav", "mm", "hh", "chain"], links: ["nav-mm", "mm-hh", "hh-chain"],
+    narr: "Nour clique sur Acheter. ethers.js prépare l'appel : les quatre premiers octets des données sont le sélecteur de la fonction, c'est-à-dire le début du Keccak-256 de buy de uint256. MetaMask signe la transaction. Son hash est le Keccak-256 de la transaction signée : il est calculé par le wallet, puis recalculé par le nœud. Le nœud exécute la transaction dans l'EVM, puis la range dans un nouveau bloc.",
+    detail: `<h3>Ce que contient la transaction signée</h3><div class="tbl"><table><tr><th>Champ</th><th>Valeur</th></tr>
+      <tr><td>to</td><td>adresse du contrat TrustReview (pas le commerçant)</td></tr>
+      <tr><td>value</td><td>0,004 ETH</td></tr>
+      <tr><td>data</td><td><span class="hashv">${REAL.selBuy}</span> + paramètre produitId = 1</td></tr>
+      <tr><td>nonce, gas, chainId</td><td>compteur du compte, limite de gas, 31337</td></tr>
+      <tr><td>v, r, s</td><td>signature ECDSA de MetaMask</td></tr></table></div>
+      <div class="formula">txHash = keccak256( 0x02 ‖ RLP(champs + signature) )</div>
+      <p class="note">Nous l'avons vérifié : le Keccak-256 de la transaction signée du bloc 1 redonne exactement son hash. Dans notre code, on ne le calcule pas, on le reçoit : <span class="coderef">useChainTx.ts:62</span>, puis on l'envoie au serveur (<span class="coderef">:83</span>).</p>`,
+    actions: [
+      () => packet("nav-mm", "buy(1) + 0,004 ETH", "sig"),
+      () => badge("mm", "data = 0xd96a094a…", "hash"),
+      () => badge("mm", "signe → txHash = keccak256", "mm", 1),
+      () => packet("mm-hh", "transaction signée", "sig"),
+      () => badge("hh", "EVM : exécute buy()", "info"),
+      () => { addBlock("achat"); return packet("hh-chain", "nouveau bloc", "hash"); },
+      () => packet("nav-hh", "reçu : statut 1", "log", true),
+    ],
+  },
+  {
+    t: "Ce que vérifie le contrat à l'achat",
+    focus: ["hh"], links: [],
+    narr: "Dans le contrat, la fonction buy vérifie que le produit existe et qu'il est en vente, que le commerce est actif, que l'acheteur n'est pas le commerçant, et que le montant est exactement le prix. Ensuite, elle n'envoie aucun argent : elle crédite 98 pour cent au commerçant et 2 pour cent à la plateforme, enregistre l'achat et émet l'événement Purchased. Cet achat devient la preuve qui donne droit à un avis pendant 90 jours.",
+    detail: `<h3>buy() : TrustReview.sol lignes 317 à 339</h3>${checksHtml([
+      ["Le produit existe et est en vente", "ProductNotFound · ProductInactive"],
+      ["Le commerce est actif", "WrongShopStatus"],
+      ["L'acheteur n'est pas le commerçant", "SelfPurchase"],
+      ["Le montant est exactement le prix", "WrongAmount"],
+      ["98 % crédités au commerçant, 2 % à la plateforme (aucun envoi d'ETH)", "pendingWithdrawals"],
+      ["Achat enregistré, événement émis", "Purchased"],
+    ])}<p class="note">Pull payment : chacun retirera plus tard avec withdraw(). Un destinataire hostile ne peut rien bloquer, et la réentrance est impossible.</p>`,
+    actions: [0, 1, 2, 3, 4, 5].map((i) => () => { markCheck(i); if (i === 5) return badge("hh", "Purchased", "ok"); }),
+  },
+  {
+    t: "Un avis vérifié",
+    focus: ["nav", "mm", "hh", "chain"], links: ["nav-mm", "mm-hh", "hh-chain"],
+    narr: "Pour l'avis, la fonction writeReview fait sept vérifications, dans cet ordre. L'achat existe. C'est bien l'acheteur qui signe. L'achat n'a pas encore d'avis. Il date de moins de 90 jours. La note est entre 1 et 5. Le texte fait au plus 500 octets. Et le dernier avis de ce wallet sur ce commerce date de plus de 30 jours. Le texte est stocké en entier dans le contrat, la moyenne est mise à jour, puis l'événement ReviewPosted part dans les journaux du bloc.",
+    detail: `<h3>writeReview() : TrustReview.sol lignes 367 à 404</h3>${checksHtml([
+      ["L'achat existe", "PurchaseNotFound"],
+      ["msg.sender est l'acheteur", "NotBuyer"],
+      ["Pas encore d'avis pour cet achat", "AlreadyReviewed"],
+      ["Moins de 90 jours depuis l'achat", "ReviewWindowClosed"],
+      ["Note entre 1 et 5", "InvalidRating"],
+      ["Commentaire de 500 octets au plus", "InvalidText"],
+      ["30 jours depuis le dernier avis de ce wallet sur ce commerce", "ReviewCooldown"],
+    ])}<div class="formula">sélecteur = keccak256("writeReview(uint256,uint8,string)")[0..4] = <span class="hashv">${REAL.selWrite}</span></div>
+      <p class="note">Nous ne hachons pas le texte : il est stocké en entier, pour que même notre serveur ne puisse pas le faire disparaître.</p>`,
+    actions: [
+      () => packet("nav-mm", "writeReview(6, 4, texte)", "sig"),
+      () => packet("mm-hh", "transaction signée", "sig"),
+      ...[0, 1, 2, 3, 4, 5, 6].map((i) => async () => { markCheck(i); await sleep(250); }),
+      () => badge("hh", "texte stocké · moyenne à jour", "ok"),
+      () => { addBlock("avis"); return packet("hh-chain", "ReviewPosted", "log"); },
+    ],
+  },
+  {
+    t: "L'indexeur recopie",
+    focus: ["nav", "api", "idx", "db", "hh"], links: ["idx-hh", "idx-db", "nav-api", "api-idx"],
+    narr: "Le serveur ne lit pas le contrat à chaque affichage : l'indexeur fait une copie. Toutes les deux secondes, il demande au nœud les nouveaux journaux d'événements. Il reconnaît chaque événement à son premier topic, qui est le Keccak-256 de sa signature. Puis il écrit la copie dans PostgreSQL. Chaque événement est identifié par le hash de sa transaction et sa position : traité deux fois, il n'est écrit qu'une fois. Le navigateur peut aussi annoncer sa transaction, pour que la mise à jour soit immédiate.",
+    detail: `<h3>Comment la base suit la blockchain</h3>
+      <div class="formula">topic0 = keccak256("ReviewPosted(uint256,uint256,address,uint256,uint8,string)")<br>= <span class="hashv">${REAL.topicReview}</span></div>
+      ${checksHtml([
+        ["Lit getLogs depuis le dernier bloc traité (curseur en base)", "indexer.ts:115"],
+        ["Une transaction SQL par lot, sous verrou PostgreSQL", "indexer.ts:126"],
+        ["Clé unique (chainId, txHash, logIndex) : idempotent", "indexer.ts:205"],
+        ["Un « case » par événement, mêmes règles que le contrat", "projections.ts"],
+        ["Le navigateur annonce sa transaction : POST /transactions", "tx.service.ts:14"],
+      ])}`,
+    actions: [
+      () => { markCheck(0); return packet("idx-hh", "getLogs(depuis le curseur)", "log"); },
+      () => packet("idx-hh", "ReviewPosted (topic0)", "log", true),
+      () => { markCheck(3); return badge("idx", "décodé grâce au topic0", "hash"); },
+      () => { markCheck(1); return packet("idx-db", "avis + moyenne", "log"); },
+      () => { markCheck(2); return badge("db", "(txHash, logIndex) unique", "ok"); },
+      () => { markCheck(4); return packet("nav-api", "POST /transactions", "rest"); },
+      () => packet("api-idx", "synchronise maintenant", "rest"),
+    ],
+  },
+  {
+    t: "Afficher, puis vérifier",
+    focus: ["nav", "api", "db", "hh"], links: ["nav-api", "api-db", "nav-hh"],
+    narr: "Le site affiche la copie servie par l'API, ce qui est rapide. Mais n'importe qui peut vérifier un avis. La page Vérifier fait lire l'avis par le navigateur directement dans le contrat, sans passer par notre serveur, avec sa propre copie de l'adresse du contrat. Elle compare ensuite chaque champ. Si quelqu'un modifie la base à la main, la différence apparaît aussitôt.",
+    detail: `<h3>Deux lectures, une comparaison</h3><div class="tbl"><table><tr><th>Lecture</th><th>Chemin</th><th>Fait foi ?</th></tr>
+      <tr><td>Affichage normal</td><td>Navigateur → API → PostgreSQL</td><td>Non, c'est une copie</td></tr>
+      <tr><td>Page Vérifier</td><td>Navigateur → nœud : getReview, getModeration, getPurchase</td><td>Oui, c'est le contrat</td></tr></table></div>
+      <p class="coderef">frontend/src/pages/Verify.tsx:78 · adresse du contrat : frontend/src/lib/contract.ts:12</p>`,
+    actions: [
+      () => packet("nav-api", "GET /reviews/1", "rest"),
+      () => packet("api-db", "lecture de la copie", "rest"),
+      () => packet("nav-api", "avis (copie)", "rest", true),
+      () => packet("nav-hh", "getReview(1) en direct", "hash"),
+      () => packet("nav-hh", "avis (original)", "hash", true),
+      () => badge("nav", "11 champs identiques ✓", "ok"),
+    ],
+  },
+  {
+    t: "Un refus du contrat",
+    focus: ["nav", "mm", "hh"], links: ["nav-mm", "mm-hh"],
+    narr: "Sarra essaie d'écrire un avis sur l'achat de Nour. Avant d'envoyer, le wallet simule la transaction. Le contrat s'arrête à la deuxième vérification et renvoie l'erreur NotBuyer, codée sur quatre octets : 0x472e017e, le début du Keccak-256 de NotBuyer. Le site décode ce code et l'affiche en français. Rien n'est envoyé, aucun bloc n'est créé, et aucun état ne change.",
+    detail: `<h3>Pourquoi le contrat refuse</h3>${checksHtml([
+      ["L'achat existe", "PurchaseNotFound"],
+      ["msg.sender est l'acheteur : c'est Sarra qui signe, pas Nour", "NotBuyer"],
+    ])}<div class="formula">keccak256("NotBuyer()")[0..4] = <span class="hashv">${REAL.errNotBuyer}</span></div>
+      <p class="note">Décodage : <span class="coderef">frontend/src/lib/contract.ts:86</span>. Une vraie transaction refusée, envoyée depuis la console, serait minée avec le statut 0 : le gas est payé, mais aucun état ne change (chapitre 4).</p>`,
+    actions: [
+      () => packet("nav-mm", "writeReview (wallet de Sarra)", "sig"),
+      () => packet("mm-hh", "simulation : eth_estimateGas", "sig"),
+      () => markCheck(0),
+      () => { markCheck(1, false); return badge("hh", "revert NotBuyer", "bad"); },
+      () => packet("mm-hh", "0x472e017e", "bad", true),
+      () => badge("nav", "Refusée : NotBuyer", "bad"),
+      () => badge("chain", "aucun bloc créé", "info"),
+    ],
+  },
+  {
+    t: "La modération à 2 sur 3",
+    focus: ["mm", "hh", "chain", "idx", "db"], links: ["mm-hh", "hh-chain", "idx-hh", "idx-db"],
+    narr: "Un avis signalé n'est jamais supprimé. Un premier modérateur vote pour le masquer : c'est un vote sur deux, et l'avis reste visible. Au deuxième vote, le contrat bascule l'état, retire la note de la moyenne et émet l'événement ContentHidden. Le texte reste dans le stockage du contrat. Deux votes contraires peuvent le rétablir. Les trois modérateurs sont fixés au déploiement : l'administrateur ne peut pas les changer.",
+    detail: `<h3>_vote() : TrustReview.sol lignes 458 à 495</h3>${checksHtml([
+      ["Modérateur 1 : voteHide → 1 vote sur 2, toujours visible", "ModerationVote"],
+      ["Modérateur 2 : voteHide → quorum atteint", "ContentHidden"],
+      ["Note retirée de la moyenne, texte conservé", "ratingSum, visibleCount"],
+      ["Nouveau tour de vote : un « rétablir » devient possible", "round + 1"],
+    ])}<p class="note">Comme le quorum 2f+1 du PBFT (chapitre 5) : un seul acteur ne peut pas décider.</p>`,
+    actions: [
+      () => packet("mm-hh", "voteHide (modérateur 1)", "sig"),
+      () => { markCheck(0); addBlock("vote 1/2"); return badge("hh", "1 / 2", "info"); },
+      () => packet("mm-hh", "voteHide (modérateur 2)", "sig"),
+      () => { markCheck(1); addBlock("vote 2/2"); return badge("hh", "2 / 2 → masqué", "ok", 1); },
+      () => { markCheck(2); return packet("idx-hh", "ContentHidden", "log", true); },
+      () => { markCheck(3); return packet("idx-db", "avis masqué, moyenne", "log"); },
+    ],
+  },
+  {
+    t: "Base falsifiée, puis réparée",
+    focus: ["nav", "idx", "db", "hh"], links: ["nav-hh", "idx-hh", "idx-db"],
+    narr: "Imaginons qu'un administrateur malhonnête modifie un avis directement dans PostgreSQL. Le site affiche alors un faux avis. Mais l'audit et la page Vérifier comparent avec le contrat, et signalent l'écart. La commande indexer rebuild efface la copie et rejoue tous les événements depuis le bloc du déploiement. La base redevient identique à la blockchain, qui fait foi.",
+    detail: `<h3>À montrer en direct</h3><div class="formula">UPDATE "Review" SET rating = 1, comment = 'Café infect' WHERE id = 1;</div>
+      ${checksHtml([
+        ["La page Vérifier trouve 2 écarts (note, commentaire)", "Verify.tsx"],
+        ["npm run indexer:rebuild rejoue tous les événements", "indexer.ts:142"],
+        ["La base redevient conforme ; descriptions et signalements conservés", "audit admin ✓"],
+      ])}`,
+    actions: [
+      () => badge("db", "UPDATE à la main", "bad"),
+      () => packet("nav-hh", "vérification en direct", "hash"),
+      () => { markCheck(0, false); return badge("nav", "2 écarts détectés", "bad"); },
+      () => { markCheck(1); return packet("idx-hh", "rejoue tous les événements", "log"); },
+      () => packet("idx-db", "copie reconstruite", "log"),
+      () => { markCheck(2); return badge("db", "conforme ✓", "ok", 1); },
+    ],
+  },
+  {
+    t: "Récapitulatif : où se fait chaque hash",
+    focus: ["nav", "mm", "api", "idx", "hh", "chain"], links: [],
+    narr: "Récapitulons. Nous ne hachons pas nous-mêmes le texte des avis : il est stocké en entier. Le Keccak-256 est fait par MetaMask quand il signe un message ou une transaction. Il est fait par ethers quand il prépare un appel, ou décode un événement ou une erreur. Il est fait par le serveur quand il vérifie une signature. Et il est fait par Ethereum pour les blocs, les adresses et le stockage du contrat.",
+    detail: `<h3>Les hash du projet</h3><div class="tbl"><table><tr><th>Hash</th><th>Calculé par</th><th>Sert à</th></tr>
+      <tr><td>Message de connexion (EIP-191)</td><td>MetaMask, puis le serveur</td><td>Signer, puis retrouver l'adresse</td></tr>
+      <tr><td>Transaction (txHash)</td><td>MetaMask, puis le nœud</td><td>Identifiant ; clé de l'indexeur</td></tr>
+      <tr><td>Sélecteur de fonction</td><td>ethers (navigateur)</td><td>Dire au contrat quelle fonction appeler</td></tr>
+      <tr><td>topic0 d'un événement</td><td>EVM, puis ethers (indexeur)</td><td>Reconnaître ReviewPosted, Purchased…</td></tr>
+      <tr><td>Code d'erreur</td><td>EVM, puis ethers (navigateur)</td><td>Afficher NotBuyer, SelfPurchase…</td></tr>
+      <tr><td>Emplacement des mappings</td><td>EVM</td><td>Ranger avis, achats, soldes</td></tr>
+      <tr><td>Adresse</td><td>Wallet</td><td>20 derniers octets du hash de la clé publique</td></tr>
+      <tr><td>Bloc</td><td>Nœud Hardhat</td><td>Chaîner les blocs (parentHash)</td></tr></table></div>`,
+    actions: [
+      () => badge("mm", "message · transaction", "mm"), () => badge("nav", "sélecteur · erreur", "hash"),
+      () => badge("api", "verifyMessage", "ok"), () => badge("idx", "topic0", "hash"),
+      () => badge("hh", "stockage · adresses", "hash"), () => badge("chain", "hash de bloc", "hash"),
+    ],
+  },
+];
+
+/* ───────────── Player ───────────── */
+let cur = 0, runId = 0, autoplay = false, voiceOn = true, animDone = false, speechDone = false;
+const chapWrap = $("chapters");
+SCENES.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chap"; b.id = "chap-" + i;
+  b.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span>${s.t}</span>`;
+  b.addEventListener("click", () => go(i, false));
+  chapWrap.appendChild(b);
+});
+
+function sentences(text) { return text.match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [text]; }
+
+function renderCaption(i) {
+  const s = SCENES[i];
+  $("kicker").textContent = `Étape ${i + 1} sur ${SCENES.length}`;
+  $("stitle").textContent = s.t;
+  $("narr").innerHTML = sentences(s.narr).map((t, k) => `<span data-k="${k}">${t}</span>`).join(" ");
+  $("detail").innerHTML = s.detail;
+  $("bar").style.width = ((i + 1) / SCENES.length) * 100 + "%";
+  document.querySelectorAll(".chap").forEach((b, k) => { if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("chap-" + i)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+async function runAnimation(i, id) {
+  animDone = false;
+  clearFx();
+  const s = SCENES[i];
+  setFocus(s.focus, s.links);
+  for (const a of s.actions) {
+    if (id !== runId) return;
+    await a();
+    if (id !== runId) return;
+    await sleep(650);
+  }
+  animDone = true;
+  maybeAdvance(id);
+}
+
+/* Speech (Web Speech API, French voice) */
+const synth = window.speechSynthesis;
+let frVoice = null;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  frVoice = vs.find((v) => /^fr(-|_)FR/i.test(v.lang) && /google|natural|online/i.test(v.name)) || vs.find((v) => /^fr/i.test(v.lang)) || null;
+}
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+function speak(i, id) {
+  speechDone = false;
+  const spans = [...document.querySelectorAll("#narr span")];
+  if (!voiceOn || !synth) {
+    // Without voice: give the reader time proportional to the text.
+    const words = SCENES[i].narr.split(/\s+/).length;
+    setTimeout(() => { if (id === runId) { speechDone = true; maybeAdvance(id); } }, (words / 3.2) * 1000 / speed);
+    return;
+  }
+  synth.cancel();
+  const parts = sentences(SCENES[i].narr);
+  let k = 0;
+  const next = () => {
+    if (id !== runId) return;
+    spans.forEach((s) => s.classList.remove("now"));
+    if (k >= parts.length) { speechDone = true; maybeAdvance(id); return; }
+    spans[k]?.classList.add("now");
+    const u = new SpeechSynthesisUtterance(parts[k].replace(/0x472e017e/g, "zéro x, 4, 7, 2, e, zéro, 1, 7, e").replace(/npm run/g, "N P M run"));
+    u.lang = "fr-FR"; if (frVoice) u.voice = frVoice; u.rate = 1.02 * speed;
+    u.onend = () => { k++; next(); };
+    u.onerror = () => { k++; next(); };
+    synth.speak(u);
+  };
+  next();
+}
+
+function maybeAdvance(id) {
+  if (id !== runId || !autoplay || !animDone || !speechDone) return;
+  setTimeout(() => { if (id === runId && autoplay) { if (cur < SCENES.length - 1) go(cur + 1, true); else setPlaying(false); } }, 900 / speed);
+}
+
+function go(i, fromAuto) {
+  cur = Math.max(0, Math.min(SCENES.length - 1, i));
+  const id = ++runId;
+  if (synth) synth.cancel();
+  renderCaption(cur);
+  if (cur <= 1 || blocks.length === 0) { resetBlocks(); renderBlocks(); }
+  if (cur === 4) { resetBlocks(); renderBlocks(); }
+  runAnimation(cur, id);
+  if (autoplay) speak(cur, id); else speechDone = true;
+  try { history.replaceState(null, "", "#etape-" + (cur + 1)); } catch {}
+  if (!fromAuto) { /* manual navigation keeps the current play state */ }
+}
+
+function setPlaying(on) {
+  autoplay = on;
+  $("playTxt").textContent = on ? "Pause" : "Lecture commentée";
+  $("playIco").innerHTML = on ? '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>' : '<path d="M4 2.5v11l9-5.5z"/>';
+  if (!on) { if (synth) synth.cancel(); document.querySelectorAll("#narr span").forEach((s) => s.classList.remove("now")); }
+}
+
+$("play").addEventListener("click", () => {
+  if (autoplay) { setPlaying(false); return; }
+  setPlaying(true);
+  go(cur, true);
+});
+$("prev").addEventListener("click", () => go(cur - 1, false));
+$("next").addEventListener("click", () => go(cur + 1, false));
+$("replay").addEventListener("click", () => go(cur, false));
+$("voice").addEventListener("click", () => {
+  voiceOn = !voiceOn;
+  $("voice").setAttribute("aria-pressed", String(voiceOn));
+  if (!voiceOn && synth) synth.cancel();
+  if (autoplay) go(cur, true);
+});
+$("speed").addEventListener("change", (e) => { speed = Number(e.target.value) || 1; });
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea, select")) return;
+  if (e.key === "ArrowRight") go(cur + 1, false);
+  else if (e.key === "ArrowLeft") go(cur - 1, false);
+  else if (e.key === " ") { e.preventDefault(); $("play").click(); }
+});
+if (!synth) { $("voice").disabled = true; voiceOn = false; const n = $("voiceNote"); n.hidden = false; n.textContent = "La lecture à voix haute n'est pas disponible dans ce navigateur : le texte s'affiche et avance tout seul."; }
+
+/* ───────────── Lab ───────────── */
+const enc = new TextEncoder();
+function hexDiff(a, b) {
+  let out = "", n = 0;
+  for (let i = 0; i < a.length; i++) { if (a[i] !== b[i] && i > 1) { out += `<span class="x">${b[i]}</span>`; n++; } else out += b[i]; }
+  return { html: out, n };
+}
+function updAval() {
+  const a = k256($("h1in").value), b = k256($("h2in").value);
+  $("h1out").textContent = a; $("h2out").textContent = b;
+  const d = hexDiff(a, b);
+  $("hdiff").innerHTML = a === b ? "Les deux textes sont identiques : même hash (une fonction de hachage est déterministe)." : `Caractères différents dans B : <b>${d.n} sur 64</b><br>${d.html}`;
+}
+["h1in", "h2in"].forEach((id) => $(id).addEventListener("input", updAval));
+
+const SIGS = {
+  "buy(uint256)": "Sélecteur de la fonction d'achat : début des données de chaque transaction buy.",
+  "writeReview(uint256,uint8,string)": "Sélecteur de writeReview : on le voit au début des données de la transaction du bloc 46.",
+  "NotBuyer()": "Code de l'erreur NotBuyer : exactement ce que le nœud renvoie quand on note sans avoir acheté.",
+  "SelfPurchase()": "Code de l'erreur SelfPurchase : le commerçant qui achète chez lui.",
+  "ReviewPosted(uint256,uint256,address,uint256,uint8,string)": "Pour un événement, on garde le hash entier : c'est le topic0 que l'indexeur reconnaît.",
+};
+const chips = $("sigchips");
+Object.keys(SIGS).forEach((s) => {
+  const c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.textContent = s.length > 30 ? s.slice(0, 28) + "…)" : s; c.title = s;
+  c.addEventListener("click", () => { $("sigin").value = s; updSig(); });
+  chips.appendChild(c);
+});
+function updSig() {
+  const s = $("sigin").value.trim();
+  const h = k256(s);
+  $("sigfull").textContent = h;
+  $("sig4").textContent = h.slice(0, 10);
+  $("sigmeaning").textContent = SIGS[s] ?? "Écrivez une signature sans espaces ni noms de paramètres, par exemple approveShop(uint256).";
+}
+$("sigin").addEventListener("input", updSig);
+
+function updMsg() {
+  const m = $("msgin").value;
+  const body = enc.encode(m);
+  const prefix = enc.encode("\x19Ethereum Signed Message:\n" + body.length);
+  const all = new Uint8Array(prefix.length + body.length); all.set(prefix); all.set(body, prefix.length);
+  $("msglen").textContent = body.length + " octets (un « é » en compte 2)";
+  $("msghash").textContent = k256(all);
+}
+$("msgin").addEventListener("input", updMsg);
+
+/* Mini-chain */
+const ORIGINAL = ["genesis", "Café Yasmine validé", "Avis n° 1 : 5★ Excellent café crème", "Avis n° 2 : 3★ Petit-déjeuner, attente longue"];
+let mc = [];
+const mcHash = (n, parent, data) => k256(`${n}|${parent}|${data}`);
+function mcInit() { let p = "0x" + "0".repeat(64); mc = ORIGINAL.map((d, n) => { const h = mcHash(n, p, d); const b = { n, data: d, parent: p, hash: h }; p = h; return b; }); mcRender(); }
+function mcRender() {
+  const box = $("minichain"); box.textContent = "";
+  mc.forEach((b, i) => {
+    const real = mcHash(b.n, b.parent, b.data);
+    const brokenSelf = real !== b.hash;
+    const brokenLink = i > 0 && b.parent !== mc[i - 1].hash;
+    const broken = brokenSelf || brokenLink || mc.slice(0, i).some((x, j) => mcHash(x.n, x.parent, x.data) !== x.hash || (j > 0 && x.parent !== mc[j - 1].hash));
+    const d = document.createElement("div"); d.className = "mb" + (broken ? " bad" : "");
+    d.innerHTML = `<strong>Bloc ${b.n}</strong>
+      <label for="mc-${i}" class="note">Données</label>
+      <input id="mc-${i}" type="text" value="${b.data.replace(/"/g, "&quot;")}">
+      <div class="row"><span>parentHash</span> ${short(b.parent, 8, 6)}</div>
+      <div class="row"><span>hash recalculé</span> ${short(real, 8, 6)}</div>
+      <div class="st">${brokenSelf ? "✗ données modifiées : le hash ne correspond plus" : brokenLink ? "✗ parentHash ≠ hash du bloc précédent" : broken ? "✗ invalide : un bloc précédent est cassé" : "✓ valide"}</div>`;
+    box.appendChild(d);
+    d.querySelector("input").addEventListener("input", (e) => { b.data = e.target.value; const pos = e.target.selectionStart; mcRender(); const inp = $("mc-" + i); inp.focus(); inp.setSelectionRange(pos, pos); });
+  });
+}
+$("remine").addEventListener("click", () => { let p = "0x" + "0".repeat(64); mc.forEach((b) => { b.parent = p; b.hash = mcHash(b.n, p, b.data); p = b.hash; }); mcRender(); });
+$("resetchain").addEventListener("click", mcInit);
+
+/* ───────────── Boot ───────────── */
+function boot() {
+  updAval(); updSig(); updMsg(); mcInit();
+  resetBlocks(); renderBlocks();
+  const m = /^#etape-(\d+)$/.exec(location.hash);
+  go(m ? Number(m[1]) - 1 : 0, false);
+}
+window.addEventListener("hashchange", () => { const m = /^#etape-(\d+)$/.exec(location.hash); if (m && Number(m[1]) - 1 !== cur) go(Number(m[1]) - 1, false); });
+boot();
+})();
+</script>

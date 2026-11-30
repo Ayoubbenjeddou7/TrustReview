@@ -10,6 +10,7 @@
 - Guide de soutenance (qui explique quoi, questions du jury) : [docs/GUIDE-SOUTENANCE.md](docs/GUIDE-SOUTENANCE.md)
 - **Maîtriser le projet** (où est chaque chose dans le code, cycle de vie d'un avis, où se fait le hash, gas mesuré, 50 questions/réponses) : [docs/MAITRISER-LE-PROJET.md](docs/MAITRISER-LE-PROJET.md)
 - Support de soutenance (10 slides avec notes, exportable en PDF/PPTX) : https://claude.ai/artifact/TDdz9N2ieSH355rJoWZV2w
+- **Animation commentée** (architecture, blocs, hash, connexion, achat, avis, indexeur, refus, modération + laboratoire Keccak-256) : [docs/explication-animee.html](docs/explication-animee.html) à ouvrir dans un navigateur, ou en ligne : https://claude.ai/artifact/W61xrHS6Eiv73mZetTxLvG
 
 ---
 

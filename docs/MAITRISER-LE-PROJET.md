@@ -3,6 +3,7 @@
 > Ce document sert à **comprendre chaque partie du projet**, à **savoir montrer le code** qui fait chaque chose, et à **répondre aux questions** de l'enseignante.
 > Les liens `fichier:ligne` ouvrent directement la bonne ligne (sur GitHub ou dans l'éditeur).
 > Complète [ARCHITECTURE.md](ARCHITECTURE.md) (la conception), [DEMO.md](DEMO.md) (la démo minute par minute) et [GUIDE-SOUTENANCE.md](GUIDE-SOUTENANCE.md) (la répartition entre les membres).
+> Pour voir tout cela bouger : [explication-animee.html](explication-animee.html), animation commentée en 15 étapes avec un laboratoire pour calculer de vrais Keccak-256.
 
 ## Sommaire
 
