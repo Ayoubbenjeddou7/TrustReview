@@ -1,6 +1,9 @@
 # Script de démonstration (5 minutes)
 
-La plateforme se présente comme en production : aucune page n'est prévue pour la démo. **Les refus se démontrent en direct**, de deux façons :
+La plateforme se présente comme en production : aucune page n'est prévue pour la démo.
+
+- **Scénarios réussis** (section dédiée plus bas) : achat, avis vérifié, réponse du commerçant, retrait des gains, modération à 2 sur 3, validation d'un commerce.
+- **Scénarios refusés** : ils se démontrent en direct, de deux façons :
 
 - **par l'interface**, en utilisant le site comme le ferait un fraudeur (changer de wallet dans MetaMask, profiter d'un onglet resté ouvert). Le site ne bloque rien : c'est **le contrat** qui refuse ;
 - **en contournant le site**, comme un attaquant qui appelle le contrat directement depuis un terminal. Le contrat refuse quand même : les règles ne dépendent pas de notre interface.
@@ -40,6 +43,65 @@ Ensuite :
 | 4:20 | Ahmed | Terminal : falsifier la base (commande ci-dessous) → **Vérifier** l'avis n° 1 | « 2 écarts : le site ment, la blockchain fait foi. » |
 | 4:40 | Ahmed | `npm run indexer:rebuild` → revérifier | « La base n'est qu'une copie : reconstruite depuis les événements, tout redevient conforme. » |
 | 4:55 | Ahmed | MetaMask → **#0 Admin** → **Administration** → valider « Pâtisserie Les Délices » | « L'admin valide les commerces, mais n'a aucun pouvoir sur les avis. » |
+
+## Les scénarios réussis, pas à pas
+
+Le cahier des charges demande au moins un scénario réussi. Les scénarios 1 et 2 sont le **scénario principal** ; les autres complètent si le temps le permet. Pour chacun, montrez **ce qui prouve que ça a marché**.
+
+### Réussi n° 1 : un client achète (`buy`)
+
+1. Connecté avec **#8 Nour**, page **Café Yasmine** → **Acheter** « Café crème » (0,004 ETH).
+2. MetaMask affiche la transaction : 0,004 ETH vers le contrat (et non vers le commerçant). **Confirmer**.
+3. **Preuves à montrer :**
+   - le suivi passe par « En attente de votre signature », « Envoyée », « Minée », puis « **Confirmée sur la blockchain** », avec le hash de la transaction ;
+   - le bandeau vert « **Achat n° X enregistré : 0,004 ETH** » s'affiche ;
+   - le solde de Nour dans MetaMask a baissé de 0,004 ETH, plus un peu de gas ;
+   - dans les statistiques du commerce, le nombre d'**Achats** a augmenté de 1.
+
+> « Le paiement va au contrat, pas au commerçant : 98 % sont crédités au commerçant, 2 % à la plateforme. Cet achat est la preuve qui donne à Nour le droit de laisser un avis pendant 90 jours. »
+
+### Réussi n° 2 : le client publie un avis vérifié (`writeReview`)
+
+1. Cliquez **Laisser un avis** dans le bandeau vert (ou dans **Mes achats**), choisissez 4★ et écrivez un commentaire **sans donnée personnelle**.
+2. **Publier sur la blockchain** → signer.
+3. **Preuves à montrer :**
+   - l'avis apparaît **en haut de la liste**, avec le badge vert « **Achat vérifié · 0,004 ETH** » ;
+   - la **moyenne** et le **nombre d'avis** du commerce changent tout de suite : ils sont calculés par le contrat ;
+   - la **répartition des notes** (colonne de droite) gagne une barre ;
+   - le lien « **Vérifier sur la blockchain** » sous l'avis donne « identique à celui du contrat ».
+
+> « L'avis est écrit dans le contrat, signé par le wallet de Nour. Personne ne pourra le supprimer. »
+
+### Réussi n° 3 : le commerçant répond (`replyToReview`)
+
+1. MetaMask → **#4 Café Yasmine**, puis **Se connecter avec 0x15d3…** → **Espace commerçant** → onglet *Avis sans réponse*.
+2. Écrivez une réponse → **Répondre** → signer.
+3. **Preuves à montrer :** l'avis disparaît de l'onglet *Avis sans réponse*, et la réponse s'affiche sous l'avis sur la page du commerce. Nour reçoit une notification, visible sur la cloche.
+
+### Réussi n° 4 : le commerçant retire ses gains (`withdraw`)
+
+1. **Espace commerçant** → encadré « Gains disponibles dans le contrat » → **Retirer vers mon wallet** → signer.
+2. **Preuves à montrer :** le montant dans MetaMask augmente, et les gains disponibles tombent à 0.
+
+> « Le contrat ne pousse jamais l'argent : chacun retire le sien. C'est le pull payment, qui protège contre la réentrance. »
+
+### Réussi n° 5 : modération collective en direct (`voteHide`, quorum 2 sur 3)
+
+1. Avec n'importe quel compte connecté, cliquez **Signaler** sous un avis, avec la raison « Hors sujet ».
+2. MetaMask → **#1 Modérateur 1**, se connecter → **Modération** → **Voter pour masquer**. L'avis est **toujours visible**, avec « 1/2 vote ».
+3. MetaMask → **#2 Modérateur 2**, se connecter → **Modération** → **Voter pour masquer**.
+4. **Preuves à montrer :**
+   - l'avis devient « **Avis masqué par la modération** » avec la raison publique ;
+   - la **moyenne est recalculée** sans lui ;
+   - l'onglet *Décisions publiques* liste la décision et les deux votants ;
+   - **Vérifier un avis** montre que le texte est **toujours dans le contrat**.
+5. Option : 2 votes « **rétablir** » le rendent de nouveau visible.
+
+### Réussi n° 6 : l'administrateur valide un commerce (`approveShop`)
+
+1. MetaMask → **#0 Admin**, se connecter → **Administration** → *Demandes* → **Valider** « Pâtisserie Les Délices ».
+2. **Preuves à montrer :** le statut passe à **Actif**, et la pâtisserie apparaît dans **Commerces**.
+3. Ensuite, dans *Plateforme et audit*, **Lancer l'audit** → « Base de données conforme à la blockchain ».
 
 ## Les refus en direct, pas à pas
 
