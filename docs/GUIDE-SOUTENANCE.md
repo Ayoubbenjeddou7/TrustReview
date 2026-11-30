@@ -2,6 +2,8 @@
 
 Format imposé : **5 min de présentation, 5 min de démonstration, 5 min de questions**. Chaque membre parle et doit pouvoir expliquer le code de sa partie.
 
+Pour le détail ligne par ligne (où se fait le hash, cycle de vie d'un avis, gas mesuré, 50 questions/réponses), voir [MAITRISER-LE-PROJET.md](MAITRISER-LE-PROJET.md).
+
 ## 1. Le projet en 30 secondes
 
 > Sur les plateformes d'avis, c'est l'opérateur qui décide quels avis existent : il peut supprimer une critique, et n'importe qui peut écrire un faux avis. TrustReview met les règles dans un smart contract : **pas d'avis sans paiement réel, aucun avis supprimable, une modération collective et publique**. Le serveur n'est qu'une copie de la blockchain, et chacun peut vérifier depuis son navigateur que le site n'a rien modifié.

@@ -8,6 +8,7 @@
 - Conception détaillée et diagrammes : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Script de démonstration (5 min) : [docs/DEMO.md](docs/DEMO.md)
 - Guide de soutenance (qui explique quoi, questions du jury) : [docs/GUIDE-SOUTENANCE.md](docs/GUIDE-SOUTENANCE.md)
+- **Maîtriser le projet** (où est chaque chose dans le code, cycle de vie d'un avis, où se fait le hash, gas mesuré, 50 questions/réponses) : [docs/MAITRISER-LE-PROJET.md](docs/MAITRISER-LE-PROJET.md)
 - Support de soutenance (10 slides avec notes, exportable en PDF/PPTX) : https://claude.ai/artifact/TDdz9N2ieSH355rJoWZV2w
 
 ---
@@ -103,6 +104,7 @@ npm test                # contrat + backend
 npm run test:contract   # 39 tests Hardhat
 npm run test:backend    # 30 tests Vitest (nœud Hardhat dédié sur :8546, base trustreview_test)
 npm run demo:refus      # plan B : rejoue 10 tentatives interdites contre le contrat déployé
+npm --prefix blockchain run gas:report   # gas consommé par chaque fonction
 ```
 
 - **Contrat** : chaque règle (succès + refus nommé), délais (avance du temps : 90 j, 7 j, 30 j), quorum de modération, conflits d'intérêts, réversibilité, remboursement sans perte du droit d'avis, absence de fonction de suppression, destinataire qui refuse l'ETH, tentative de réentrance, invariant « solde du contrat = soldes à retirer + commission ».
