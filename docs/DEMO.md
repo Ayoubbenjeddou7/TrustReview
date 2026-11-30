@@ -56,14 +56,18 @@ Une situation réelle : le client a deux onglets ouverts.
 
 Un fraudeur utilise le compte de quelqu'un d'autre sur le site, mais signe avec son propre wallet.
 
-1. Nour (#8) achète un **Thé à la menthe**, **sans laisser d'avis**.
-2. Dans MetaMask, passez sur **#7 Sarra**, **sans vous reconnecter** sur le site. Le bandeau « Le compte MetaMask a changé » apparaît : laissez-le.
-3. **Mes achats** (toujours ceux de Nour) → **Laisser un avis** sur le thé → 1★ « Faux avis » → **Publier**.
-4. **Résultat** : `NotBuyer`. L'interface croit que c'est Nour, mais le contrat vérifie `msg.sender`, et c'est Sarra qui signe.
+1. Nour (#8) achète un **Cahier 200 pages** à la **Librairie El Kitab**, **sans laisser d'avis**. Il faut un autre commerce que Café Yasmine : Nour vient d'y noter le café crème, et la règle des 30 jours l'empêcherait de noter un 2ᵉ achat dans ce commerce.
+2. **Connectez Sarra au site dans MetaMask.** MetaMask ne transmet au site que les comptes qui lui sont connectés : si vous sélectionnez seulement Sarra dans l'extension, le site reçoit toujours Nour, et c'est Nour qui signe (l'avis est alors accepté, normalement).
+   - Ouvrez MetaMask sur l'onglet `localhost:5174`, sélectionnez **#7 Sarra**. Si MetaMask affiche « non connecté à ce site », cliquez sur **Connecter**.
+   - Ou bien : icône de connexion du site (en haut de MetaMask) › **Comptes connectés** / **Connecter d'autres comptes** › cochez Sarra › valider, puis sélectionnez Sarra.
+3. **Vérifiez avant de continuer** : le bandeau orange « Le compte MetaMask a changé … MetaMask signera avec 0x14dc…9955 » doit apparaître. **Ne cliquez pas** sur « Se connecter avec… » : la session doit rester celle de Nour. Sans bandeau, c'est encore Nour qui signe : refaites l'étape 2.
+4. **Mes achats** (toujours ceux de Nour) → **Laisser un avis** sur le cahier. Le formulaire indique « signé par le wallet 0x14dc…9955 » : c'est bien Sarra. Choisissez 1★, écrivez « Faux avis », puis **Publier sur la blockchain**.
+5. **Résultat** : « Refusée par le smart contract : NotBuyer ». L'interface croit que c'est Nour, mais le contrat vérifie `msg.sender`, et c'est Sarra qui signe.
+6. Remettez MetaMask sur **#8 Nour** avant le refus n° 3.
 
 ### Refus n° 3 : le commerçant achète chez lui (`SelfPurchase`)
 
-1. Toujours connecté au site en tant que Nour, passez MetaMask sur **#4 Café Yasmine**.
+1. Toujours connecté au site en tant que Nour, passez MetaMask sur **#4 Café Yasmine**, **connecté au site** comme Sarra à l'étape 2 du refus n° 2. Le bandeau doit indiquer « MetaMask signera avec 0x15d3…6a65 ».
 2. Page **Café Yasmine** → **Acheter** un produit.
 3. **Résultat** : « Refusée par le smart contract : SelfPurchase. Un commerçant ne peut pas acheter dans son propre commerce (et donc pas s'auto-noter) ».
 4. Pour la suite, cliquez sur **Se connecter avec 0x15d3…** dans le bandeau : vous êtes maintenant le commerçant.

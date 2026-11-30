@@ -2,7 +2,8 @@ import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { useChainTx } from "@/lib/useChainTx";
 import { personalDataWarnings } from "@/lib/pii";
-import { utf8Bytes } from "@/lib/format";
+import { shortAddress, utf8Bytes } from "@/lib/format";
+import { useWallet } from "@/lib/wallet";
 import { TxStatus } from "./TxStatus";
 import { Button, Dialog, Field, Notice, StarInput, Textarea } from "./ui";
 
@@ -33,6 +34,7 @@ export function ReviewForm({
   const [rating, setRating] = useState(initial?.rating ?? 0);
   const [comment, setComment] = useState(initial?.comment ?? "");
   const tx = useChainTx();
+  const wallet = useWallet();
   const bytes = utf8Bytes(comment);
   const warnings = personalDataWarnings(comment);
   const done = tx.state.phase === "confirmed";
@@ -63,7 +65,9 @@ export function ReviewForm({
         )
       }
     >
-      <p className="text-[14px] text-muted">Achat : {productName}</p>
+      <p className="text-[14px] text-muted">
+        Achat : {productName} · signé par le wallet <span className="font-mono text-ink-2">{wallet.account ? shortAddress(wallet.account) : "—"}</span>
+      </p>
       <Field label="Note">
         <StarInput value={rating} onChange={setRating} />
       </Field>
