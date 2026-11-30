@@ -1,0 +1,19 @@
+{
+  "name": "trustreview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrustReview - tamper-proof customer reviews on Ethereum (IGL4 blockchain project). Each folder has its own dependencies.",
+  "scripts": {
+    "install:all": "npm --prefix blockchain install && npm --prefix backend install && npm --prefix frontend install",
+    "setup": "npm --prefix backend run setup:keys && docker compose up -d --wait && npm --prefix backend run db:push",
+    "chain": "npm --prefix blockchain run node",
+    "demo:reset": "node scripts/reset-demo.mjs",
+    "demo:refus": "npm --prefix blockchain run demo:refus",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "indexer:rebuild": "npm --prefix backend run indexer:rebuild",
+    "test": "npm --prefix blockchain test && npm --prefix backend test",
+    "test:contract": "npm --prefix blockchain test",
+    "test:backend": "npm --prefix backend test"
+  }
+}

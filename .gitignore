@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.log
+
+# Hardhat
+blockchain/artifacts/
+blockchain/cache/
+blockchain/typechain-types/
+
+# Shop logos uploaded at runtime, test scratch files
+backend/storage/
+backend/test/.tmp/
+
+# Generated per deployment (address changes on every deploy)
+backend/src/chain/deployment.json
+
+.DS_Store
+.vscode/
+.idea/

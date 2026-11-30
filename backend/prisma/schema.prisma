@@ -1,0 +1,230 @@
+// TrustReview database.
+// Two kinds of data live here:
+//  1. A PROJECTION of the smart contract (shops, products, purchases, reviews,
+//     moderation). Written ONLY by the indexer, rebuildable from the chain at
+//     any time, never the source of truth.
+//  2. Purely off-chain data (shop descriptions and logos, reports, sessions,
+//     notifications), owned by the API.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ShopStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum ContentTarget {
+  REVIEW
+  REPLY
+}
+
+enum HideReason {
+  ABUSE
+  PERSONAL_DATA
+  SPAM
+  OFF_TOPIC
+}
+
+enum SyncStatus {
+  OK
+  CHAIN_RESET
+}
+
+// ───────────────────────── Projection of the contract (indexer only) ─────────────────────────
+
+model Shop {
+  id           Int        @id // on-chain shop id
+  owner        String // lowercase address
+  status       ShopStatus
+  name         String
+  category     String
+  city         String
+  createdAt    DateTime
+  reviewCount  Int        @default(0)
+  visibleCount Int        @default(0)
+  hiddenCount  Int        @default(0)
+  ratingSum    Int        @default(0)
+
+  products  Product[]
+  purchases Purchase[]
+  reviews   Review[]
+  profile   ShopProfile?
+
+  @@index([owner])
+  @@index([status, category, city])
+}
+
+model Product {
+  id       Int     @id // on-chain product id
+  shopId   Int
+  name     String
+  priceWei Decimal @db.Decimal(78, 0)
+  active   Boolean
+
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  purchases Purchase[]
+
+  @@index([shopId])
+}
+
+model Purchase {
+  id         Int       @id // on-chain purchase id
+  buyer      String
+  shopId     Int
+  productId  Int
+  amountWei  Decimal   @db.Decimal(78, 0)
+  feeWei     Decimal   @db.Decimal(78, 0)
+  paidAt     DateTime
+  refunded   Boolean   @default(false)
+  refundedAt DateTime?
+  txHash     String
+
+  shop    Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  review  Review?
+
+  @@index([buyer])
+  @@index([shopId])
+}
+
+model Review {
+  id              Int         @id // on-chain review id
+  purchaseId      Int         @unique
+  shopId          Int
+  author          String
+  rating          Int
+  comment         String
+  version         Int         @default(1)
+  originalRating  Int?
+  originalComment String?
+  createdAt       DateTime
+  editedAt        DateTime?
+  reply           String?
+  repliedAt       DateTime?
+  hidden          Boolean     @default(false)
+  hideReason      HideReason?
+  hiddenAt        DateTime?
+  replyHidden     Boolean     @default(false)
+  replyHideReason HideReason?
+  txHash          String
+
+  shop     Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  purchase Purchase         @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  votes    ModerationVote[]
+  reports  Report[]
+
+  @@index([shopId, createdAt])
+  @@index([author])
+}
+
+model ModerationVote {
+  id        Int           @id @default(autoincrement())
+  reviewId  Int
+  target    ContentTarget
+  moderator String
+  hide      Boolean
+  reason    HideReason?
+  votes     Int // votes reached in the round after this one
+  createdAt DateTime
+  txHash    String
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId, target])
+}
+
+/// Raw journal of every contract event, for idempotency and audit.
+model ChainEvent {
+  id             Int      @id @default(autoincrement())
+  chainId        Int
+  txHash         String
+  logIndex       Int
+  blockNumber    Int
+  blockTimestamp DateTime
+  eventName      String
+  args           Json
+
+  @@unique([chainId, txHash, logIndex])
+  @@index([eventName])
+}
+
+model SyncState {
+  id              Int        @id @default(1)
+  chainId         Int
+  contractAddress String
+  deployBlock     Int
+  genesisHash     String
+  lastBlock       Int
+  status          SyncStatus @default(OK)
+  updatedAt       DateTime   @updatedAt
+}
+
+// ───────────────────────── Off-chain data (API) ─────────────────────────
+
+/// Optional details a merchant adds to an on-chain shop. Deleted with the shop
+/// when a new contract is deployed (shop ids are then reused).
+model ShopProfile {
+  shopId      Int      @id
+  description String   @default("")
+  logoKey     String?
+  logoMime    String?
+  updatedAt   DateTime @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+/// A user flags a review or a reply. Free and off-chain; only moderators' votes go on-chain.
+model Report {
+  id        String        @id
+  reviewId  Int
+  target    ContentTarget
+  reason    HideReason
+  note      String        @default("")
+  reporter  String
+  createdAt DateTime      @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, target, reporter])
+  @@index([reviewId, target])
+}
+
+model Notification {
+  id        String    @id
+  address   String
+  kind      String
+  message   String
+  link      String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([address, readAt])
+}
+
+/// One-time sign-in message (style EIP-4361). Valid 5 minutes, single use.
+model AuthNonce {
+  nonce     String    @id
+  address   String
+  message   String
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Session {
+  id        String    @id
+  address   String
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([address])
+}

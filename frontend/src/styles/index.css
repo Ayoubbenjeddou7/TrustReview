@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/*
+ * TrustReview design tokens.
+ * Warm paper background, deep ink, ONE accent (indigo, the "trust" colour),
+ * gold reserved for stars only, restrained status colours.
+ * IBM Plex Sans for the UI, IBM Plex Mono for addresses / hashes / amounts,
+ * Fraunces only for a few editorial headings.
+ */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Fraunces", Georgia, serif;
+
+  --color-paper: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-sunken: #f1f0ec;
+  --color-ink: #1b1d26;
+  --color-ink-2: #434656;
+  --color-muted: #6b6e7c;
+  --color-faint: #a2a4ae;
+  --color-line: #e5e4e0;
+  --color-line-strong: #d3d2cc;
+
+  --color-accent: #2e3f8f;
+  --color-accent-hover: #26357a;
+  --color-accent-soft: #e8ebf7;
+  --color-accent-ink: #1f2b66;
+
+  --color-star: #e0a526;
+  --color-star-empty: #dcdad3;
+
+  --color-amber: #93610f;
+  --color-amber-soft: #f7eedb;
+  --color-brick: #a3402f;
+  --color-brick-soft: #f6e5e1;
+  --color-green: #1f6b4f;
+  --color-green-soft: #e3f0ea;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans text-[15px] leading-6;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .link {
+    @apply text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent;
+  }
+}
