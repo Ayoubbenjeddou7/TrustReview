@@ -13,8 +13,8 @@ Pour le détail ligne par ligne (où se fait le hash, cycle de vie d'un avis, ga
 | Membre | Partie | Fichiers à connaître | Slides |
 |--------|--------|----------------------|--------|
 | **Ayoub Ben Jeddou** | Smart contract + tests | `blockchain/contracts/TrustReview.sol`, `blockchain/test/TrustReview.test.ts`, `scripts/deploy.ts`, `seed.ts` | 5, 6, 7 |
-| **Ahmed Ben Salem** | Backend : connexion par signature, indexeur, API, sécurité | `backend/src/chain/indexer/*`, `services/auth.service.ts`, `routes/index.ts`, `services/review.service.ts` | 3, 4, 8 |
-| **Ala Eddine Karchoud** | Frontend + démonstration | `frontend/src/lib/useChainTx.ts`, `lib/wallet.tsx`, `lib/contract.ts`, `pages/Verify.tsx`, `pages/ShopPage.tsx` | 1, 2, 9, 10 |
+| **Ahmed Ben Salem** | Backend : connexion par signature, indexeur, API, sécurité | `backend/src/chain/indexer/*`, `services/auth.service.ts`, `routes/index.ts`, `services/review.service.ts` | 1, 2, 9, 10 |
+| **Ala Eddine Karchoud** | Frontend + démonstration | `frontend/src/lib/useChainTx.ts`, `lib/wallet.tsx`, `lib/contract.ts`, `pages/Verify.tsx`, `pages/ShopPage.tsx` | 3, 4, 8 |
 
 ## 3. Ce que chacun doit savoir expliquer
 
