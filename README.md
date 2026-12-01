@@ -9,7 +9,9 @@
 - Script de démonstration (5 min) : [docs/DEMO.md](docs/DEMO.md)
 - Guide de soutenance (qui explique quoi, questions du jury) : [docs/GUIDE-SOUTENANCE.md](docs/GUIDE-SOUTENANCE.md)
 - **Maîtriser le projet** (où est chaque chose dans le code, cycle de vie d'un avis, où se fait le hash, gas mesuré, 50 questions/réponses) : [docs/MAITRISER-LE-PROJET.md](docs/MAITRISER-LE-PROJET.md)
-- Support de soutenance (10 slides avec notes, exportable en PDF/PPTX) : https://claude.ai/artifact/TDdz9N2ieSH355rJoWZV2w
+- **Présentation animée** (10 diapos interactives, vue présentateur avec la touche N) : [docs/presentation.html](docs/presentation.html), ou en ligne : https://claude.ai/artifact/Uymhuxa1BxL1aEzR8Qg4XP
+- Support de soutenance (même contenu sans animations, exportable en PDF/PPTX pour Classroom) : https://claude.ai/artifact/TDdz9N2ieSH355rJoWZV2w
+- Discours complet de la soutenance, par orateur (doc éditable) : https://claude.ai/artifact/BXqM7HDAcWFZsopzcoh3kM
 - **Animation commentée** (architecture, blocs, hash, connexion, achat, avis, indexeur, refus, modération + laboratoire Keccak-256) : [docs/explication-animee.html](docs/explication-animee.html) à ouvrir dans un navigateur, ou en ligne : https://claude.ai/artifact/W61xrHS6Eiv73mZetTxLvG
 
 ---

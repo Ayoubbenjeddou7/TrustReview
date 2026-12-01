@@ -1,0 +1,956 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TrustReview, la soutenance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a 1600×900 stage scaled to the screen; one idea per slide, one demo per idea.
+   One visual world (TrustReview's paper + indigo), deliberately single-theme for projection:
+   gold is for hashes and blocks, orange for MetaMask/signatures, green for success, brick for refusals. */
+:root {
+  --page: #dedcd5;
+  --bg: #f7f6f2;
+  --panel: #ffffff;
+  --panel2: #efeee9;
+  --line: #dcdbd3;
+  --ink: #1b1d26;
+  --ink2: #424556;
+  --muted: #676a79;
+  --accent: #2e3f8f;
+  --accent-soft: #e4e8f7;
+  --gold: #a87510;
+  --gold-soft: #f8ecd0;
+  --mm: #bd5c18;
+  --mm-soft: #fbe6d5;
+  --ok: #1d6a4d;
+  --ok-soft: #dcefe6;
+  --bad: #a03e2d;
+  --bad-soft: #f6e0da;
+  --display: "Fraunces", Georgia, serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button, select { font: inherit; color: inherit; }
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage { width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; transform-origin: center center; background: var(--bg); overflow: hidden; border-radius: 6px; box-shadow: 0 20px 60px -30px rgba(27,29,38,.45); }
+
+.slide { position: absolute; inset: 0; padding: 56px 88px 104px; display: flex; flex-direction: column; gap: 22px;
+  opacity: 0; visibility: hidden; transform: translateX(28px); transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s ease, transform .45s ease; }
+.slide.past { transform: translateX(-28px); }
+.slide.active .r { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms + 100ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+.eyebrow { font-family: var(--mono); font-size: 17px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -.01em; color: var(--ink); }
+h2 { font-size: 50px; font-weight: 600; line-height: 1.08; }
+h3 { font-family: var(--body); font-size: 23px; font-weight: 600; letter-spacing: 0; }
+p { margin: 0; }
+.head { display: flex; flex-direction: column; gap: 10px; }
+.mono { font-family: var(--mono); }
+.card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.note { font-size: 20px; line-height: 1.45; color: var(--muted); }
+.note b, .lede b { color: var(--ink); font-weight: 600; }
+.lede { font-size: 23px; line-height: 1.45; color: var(--ink2); }
+.take { font-size: 22px; line-height: 1.4; padding: 12px 18px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; color: var(--ink); }
+.take b { color: var(--accent); }
+.btn { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 16px; font-size: 18px; font-weight: 500; cursor: pointer; transition: border-color .2s, background .2s, transform .1s; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.btn:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 15px; padding: 3px 11px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); }
+.pill.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.pill.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.pill.gold { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.pill.acc { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.hash { font-family: var(--mono); color: var(--gold); }
+.step { opacity: .12; transition: opacity .45s, transform .45s; transform: translateY(6px); }
+.step.on { opacity: 1; transform: none; }
+.hint { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+
+/* Bottom bar */
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 28px 0 88px; border-top: 1px solid var(--line); background: var(--bg); z-index: 5; }
+.bar .part { font-family: var(--mono); font-size: 15px; color: var(--muted); letter-spacing: .06em; }
+.bar .count { font-family: var(--mono); font-size: 15px; color: var(--ink2); }
+.prog { display: flex; gap: 5px; flex: 1; justify-content: center; }
+.prog i { width: 26px; height: 5px; border-radius: 3px; background: var(--line); }
+.prog i.done { background: var(--accent); }
+.bar .btn { padding: 6px 12px; font-size: 15px; }
+#overview { position: absolute; inset: 40px 60px 90px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 28px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; z-index: 9; box-shadow: 0 30px 60px -30px rgba(27,29,38,.5); align-content: start; }
+#overview button { text-align: left; background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 20px; cursor: pointer; }
+#overview button span { display: block; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+#overview button:hover { border-color: var(--accent); }
+
+/* ── 1 Cover ── */
+.cover { padding: 0; flex-direction: row; gap: 0; }
+.cover .left { flex: 1.15; background: var(--accent); color: #fff; padding: 72px 72px 120px 88px; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .left .eyebrow { color: #f3c45a; }
+.cover h1 { font-size: 118px; font-weight: 700; color: #fff; line-height: 1; margin-top: 22px; letter-spacing: -.02em; }
+.cover .sub { font-size: 30px; line-height: 1.35; color: #dce1f6; margin-top: 18px; max-width: 760px; }
+.names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.names div { border-top: 2px solid rgba(255,255,255,.35); padding-top: 12px; }
+.names b { display: block; font-size: 22px; color: #fff; }
+.names span { font-size: 17px; color: #c7cff0; line-height: 1.35; display: block; margin-top: 4px; }
+.cover .right { flex: .85; padding: 72px 64px 120px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.cblk { background: var(--panel); border: 2px solid var(--gold); border-radius: 14px; padding: 14px 18px; display: grid; gap: 4px; }
+.cblk .k { font-family: var(--mono); font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.cblk .v { font-family: var(--mono); font-size: 16px; color: var(--ink); word-break: break-all; }
+.cblk .h { font-family: var(--mono); font-size: 15px; color: var(--gold); word-break: break-all; }
+.clink { align-self: center; font-family: var(--mono); font-size: 14px; color: var(--gold); }
+
+/* ── 2 Problem ── */
+.prob { display: grid; grid-template-columns: 1fr 1.05fr; gap: 34px; flex: 1; min-height: 0; }
+.rv { display: grid; grid-template-columns: 104px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--panel2); font-size: 19px; transition: all .5s; }
+.rv .st { color: var(--gold); font-size: 18px; letter-spacing: 1px; }
+.rv.fake { background: var(--bad-soft); }
+.rv.gone { opacity: .35; text-decoration: line-through; }
+.rv .tag { font-family: var(--mono); font-size: 14px; color: var(--bad); }
+.uc text { font-family: var(--body); }
+
+/* ── 3 Why ── */
+.cmp { width: 100%; border-collapse: collapse; font-size: 20px; }
+.cmp th, .cmp td { text-align: left; padding: 10px 14px; border-bottom: 1.5px solid var(--line); }
+.cmp th { font-family: var(--mono); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cmp td.v { transition: background .4s, color .4s; }
+.cmp td.v.bad { color: var(--bad); }
+.cmp td.v.ok { color: var(--ok); background: var(--ok-soft); }
+.trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.trust .card { padding: 16px 18px; display: grid; gap: 6px; }
+.trust .card p { font-size: 18px; color: var(--ink2); line-height: 1.4; }
+
+/* ── 4 Architecture + 8 svg ── */
+svg text { font-family: var(--body); }
+.n-box { fill: var(--panel); stroke: var(--line); stroke-width: 1.8; transition: stroke .3s, opacity .3s; }
+.n-g.on .n-box { stroke: var(--accent); stroke-width: 3; }
+.n-g.mm.on .n-box { stroke: var(--mm); }
+.n-g.dim { opacity: .3; }
+.n-g { transition: opacity .3s; }
+.n-t { font-size: 19px; font-weight: 600; fill: var(--ink); }
+.n-s { font-size: 14px; fill: var(--muted); }
+.lk { fill: none; stroke: var(--line); stroke-width: 2.2; transition: stroke .3s, opacity .3s; }
+.lk.on { stroke: var(--accent); stroke-dasharray: 7 7; animation: flow 1s linear infinite; }
+.lk.dim { opacity: .3; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+.pk text { font-family: var(--mono); font-size: 14px; font-weight: 600; fill: #fff; }
+.pk.k-rest rect, .pk.k-rest circle { fill: var(--accent); }
+.pk.k-sig rect, .pk.k-sig circle { fill: var(--mm); }
+.pk.k-log rect, .pk.k-log circle { fill: var(--ok); }
+.pk.k-hash rect, .pk.k-hash circle { fill: var(--gold); }
+.pk.k-bad rect, .pk.k-bad circle { fill: var(--bad); }
+.pk circle { stroke: #fff; stroke-width: 2; }
+.store { display: grid; gap: 12px; }
+.store .card { padding: 14px 18px; }
+.store ul { margin: 6px 0 0; padding-left: 20px; font-size: 18px; line-height: 1.5; color: var(--ink2); }
+
+/* ── 5 Sequence ── */
+.seq text { font-family: var(--body); }
+.seq .ll { stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 6; }
+.seq .actor rect { fill: var(--panel); stroke: var(--ink); stroke-width: 1.8; }
+.seq .actor text { font-size: 17px; font-weight: 600; fill: var(--ink); }
+.seq .msg { opacity: 0; transition: opacity .35s; }
+.seq .msg.on { opacity: 1; }
+.seq .msg line, .seq .msg path { stroke-width: 2.2; fill: none; }
+.seq .msg text { font-size: 15px; fill: var(--ink); }
+.seq .msg .num { font-family: var(--mono); font-size: 13px; fill: var(--muted); }
+
+/* ── 6 Contract ── */
+.fn { width: 100%; border-collapse: collapse; font-size: 18px; }
+.fn th, .fn td { text-align: left; padding: 7px 10px; border-bottom: 1.5px solid var(--line); }
+.fn th { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fn td:first-child { font-family: var(--mono); font-size: 16px; color: var(--accent); }
+.fn td:last-child { font-family: var(--mono); font-size: 14px; color: var(--ok); }
+.fn tr { transition: background .25s; }
+.fn tr.hl td { background: var(--accent-soft); }
+.sm .st rect { fill: var(--panel); stroke: var(--ink2); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.sm .st text { font-size: 17px; font-weight: 600; fill: var(--ink); }
+.sm .st.cur rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.sm .st.ok rect { stroke: var(--ok); }
+.sm .st.bad rect { stroke: var(--bad); }
+.sm .ed { stroke: var(--muted); stroke-width: 2; fill: none; }
+.sm .el { font-family: var(--mono); font-size: 13px; fill: var(--muted); }
+
+/* ── 7 Simulator ── */
+.sim { display: grid; grid-template-columns: 1fr 1.1fr; gap: 26px; flex: 1; min-height: 0; }
+.sim label { font-size: 16px; font-weight: 600; color: var(--ink2); display: block; margin-bottom: 6px; }
+.sim select { width: 100%; font-size: 19px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel); }
+.chk { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+.chk li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; padding: 8px 12px; border-radius: 8px; background: var(--panel2); font-size: 18px; color: var(--muted); transition: background .3s, color .3s; }
+.chk li::before { content: "·"; text-align: center; font-weight: 700; }
+.chk li.ok { background: var(--ok-soft); color: var(--ink); }
+.chk li.ok::before { content: "✓"; color: var(--ok); }
+.chk li.ko { background: var(--bad-soft); color: var(--ink); }
+.chk li.ko::before { content: "✗"; color: var(--bad); }
+.chk li code { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.verdict { font-family: var(--mono); font-size: 24px; font-weight: 600; padding: 12px 16px; border-radius: 10px; text-align: center; }
+.verdict.ok { background: var(--ok-soft); color: var(--ok); }
+.verdict.ko { background: var(--bad-soft); color: var(--bad); }
+.verdict.wait { background: var(--panel2); color: var(--muted); }
+.consts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.consts div { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.consts b { display: block; font-family: var(--display); font-size: 30px; color: var(--accent); line-height: 1.1; }
+.consts span { font-size: 15px; color: var(--muted); line-height: 1.3; display: block; }
+
+/* ── 8 Integrity ── */
+.mchain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.mb { border: 2px solid var(--gold); background: var(--gold-soft); border-radius: 12px; padding: 12px; display: grid; gap: 6px; transition: background .4s, border-color .4s; min-width: 0; }
+.mb.bad { border-color: var(--bad); background: var(--bad-soft); }
+.mb .t { font-family: var(--mono); font-size: 16px; font-weight: 600; }
+.mb .d { font-size: 15px; color: var(--ink2); min-height: 40px; }
+.mb .r1 { font-family: var(--mono); font-size: 12.5px; color: var(--muted); word-break: break-all; }
+.mb .r1 b { color: var(--gold); font-weight: 500; }
+.mb.bad .r1 b { color: var(--bad); }
+.mb .s { font-size: 14px; font-weight: 600; color: var(--ok); }
+.mb.bad .s { color: var(--bad); }
+.pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.pillars .card { padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.pillars .card p { font-size: 17px; line-height: 1.4; color: var(--ink2); }
+.pillars .card .mono { font-size: 13.5px; color: var(--accent); }
+
+/* ── 9 Environment ── */
+.term { background: #1b1d26; color: #e6e7ee; border-radius: 14px; padding: 18px 22px; font-family: var(--mono); font-size: 17px; line-height: 1.6; min-height: 380px; }
+.term .p { color: #8fa0ea; }
+.term .o { color: #a7abbb; }
+.term .g { color: #6fcfa5; }
+.term .y { color: #e2b348; }
+.caret { display: inline-block; width: 9px; height: 18px; background: #e6e7ee; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.stack { width: 100%; border-collapse: collapse; font-size: 18px; }
+.stack td { padding: 8px 10px; border-bottom: 1.5px solid var(--line); vertical-align: top; }
+.stack td:first-child { font-weight: 600; width: 130px; }
+
+/* ── 10 Results ── */
+.big { font-family: var(--display); font-size: 92px; font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.gas text { font-family: var(--mono); font-size: 14px; fill: var(--ink2); }
+.gas .bar1 { fill: var(--gold); }
+.gas .ax { stroke: var(--line); }
+.lim { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.5; color: var(--ink2); }
+
+/* Presenter view */
+#pv { position: fixed; inset: 0; background: #1b1d26; color: #eceef5; display: grid; grid-template-rows: auto 1fr auto; font-family: var(--body); }
+#pv header, #pv footer { display: flex; align-items: center; gap: 16px; padding: 16px 28px; border-color: #343849; }
+#pv header { border-bottom: 1px solid #343849; }
+#pv footer { border-top: 1px solid #343849; flex-wrap: wrap; }
+#pv .who { font-family: var(--display); font-size: 28px; color: #f3c45a; }
+#pv .main { padding: 24px 40px; overflow: auto; }
+#pv .ttl { font-family: var(--display); font-size: 40px; color: #fff; margin: 6px 0 18px; }
+#pv ul { font-size: 25px; line-height: 1.55; padding-left: 26px; margin: 0; }
+#pv ul li { margin-bottom: 8px; }
+#pv .btn { background: #262a38; border-color: #3a3f52; color: #eceef5; }
+#pv .btn.primary { background: #8fa0ea; color: #1b1d26; border-color: #8fa0ea; }
+#pv .next, #pv .sync { color: #9da2b6; font-size: 16px; }
+#pv .eyebrow { color: #8fa0ea; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="viewport"><div class="stage" id="stage">
+
+<!-- 1 · Couverture -->
+<section class="slide cover" data-part="Introduction" data-title="TrustReview">
+  <div class="left">
+    <div>
+      <p class="eyebrow r">Projet Blockchain · IGL4 · 2026</p>
+      <h1 class="r" style="--i:1">TrustReview</h1>
+      <p class="sub r" style="--i:2">Des avis clients que personne ne peut acheter ni effacer : un avis exige un paiement réel, et aucune fonction ne permet de le supprimer.</p>
+    </div>
+    <div class="names r" style="--i:3">
+      <div><b>Ayoub Ben Jeddou</b><span>Smart contract Solidity et ses 39 tests</span></div>
+      <div><b>Ahmed Ben Salem</b><span>Backend : connexion par signature, indexeur, API, sécurité</span></div>
+      <div><b>Ala Eddine Karchoud</b><span>Frontend React, MetaMask, vérification, démonstration</span></div>
+    </div>
+  </div>
+  <div class="right" id="coverChain" aria-label="Trois blocs chaînés par leur hash, calculés en direct"></div>
+</section>
+
+<!-- 2 · Problème et acteurs -->
+<section class="slide" data-part="Partie 1 · Le problème" data-title="Le problème et les acteurs">
+  <div class="head"><p class="eyebrow r">Problématique et acteurs</p>
+    <h2 class="r" style="--i:1">Sur une plateforme d'avis, c'est l'opérateur qui décide quels avis existent</h2></div>
+  <div class="prob">
+    <div class="card r" style="--i:2;display:grid;gap:10px;align-content:start">
+      <div class="row" style="justify-content:space-between"><h3>Café du coin · plateforme classique</h3><span class="hint">cliquez → pour la suite</span></div>
+      <div class="rv" id="rvFake" style="display:none"><span class="st">★★★★★</span><span>« Le meilleur café de Tunis ! »</span><span class="tag">sans achat</span></div>
+      <div class="rv"><span class="st">★★★★☆</span><span>« Bon accueil, terrasse agréable. »</span><span></span></div>
+      <div class="rv" id="rvDel"><span class="st">★☆☆☆☆</span><span>« Café froid, 40 minutes d'attente. »</span><span class="tag" id="rvDelTag"></span></div>
+      <div class="rv" id="rvEdit"><span class="st" id="rvEditSt">★★☆☆☆</span><span id="rvEditTx">« Service lent, serveur désagréable. »</span><span class="tag" id="rvEditTag"></span></div>
+      <div class="step note" data-act="fake"><b>1.</b> Un faux avis 5★, écrit sans aucun achat.</div>
+      <div class="step note" data-act="del"><b>2.</b> Une critique supprimée à la demande du commerçant.</div>
+      <div class="step note" data-act="edit"><b>3.</b> Un avis réécrit après coup, sans trace.</div>
+      <p class="step take" data-act="none">Point commun : <b>tout dépend de la confiance envers l'opérateur.</b></p>
+    </div>
+    <div class="card r" style="--i:3;padding:12px 14px">
+      <svg class="uc" viewBox="0 0 640 470" style="width:100%;display:block" role="img" aria-label="Diagramme de cas d'utilisation : client, commerçant, modérateurs, administrateur, visiteur">
+        <rect x="150" y="12" width="340" height="446" rx="16" fill="#f7f6f2" stroke="#dcdbd3" stroke-width="2"/>
+        <text x="320" y="40" text-anchor="middle" font-size="16" font-weight="600" fill="#424556">TrustReview (cas d'utilisation)</text>
+        <g id="ucDraw"></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Pourquoi une blockchain -->
+<section class="slide" data-part="Partie 1 · Le problème" data-title="Pourquoi une blockchain">
+  <div class="head"><p class="eyebrow r">Justification et hypothèses de confiance</p>
+    <h2 class="r" style="--i:1">On déplace les règles de l'opérateur vers un smart contract</h2></div>
+  <div class="row r" style="--i:2"><button class="btn on" id="whyA" type="button">Plateforme classique</button><button class="btn" id="whyB" type="button">TrustReview</button><span class="hint">comparez les deux colonnes</span></div>
+  <table class="cmp r" style="--i:3">
+    <tr><th style="width:30%">Propriété</th><th style="width:33%">Base de données classique</th><th>TrustReview (smart contract)</th></tr>
+    <tr><td>Seuls les vrais clients notent</td><td class="v a">Déclaratif, invérifiable</td><td class="v b">Avis lié à un paiement du même wallet</td></tr>
+    <tr><td>Un avis ne disparaît pas</td><td class="v a">DELETE possible</td><td class="v b">Aucune fonction de suppression, pas de proxy</td></tr>
+    <tr><td>Historique des modifications</td><td class="v a">Écrasé</td><td class="v b">Version d'origine conservée dans le contrat</td></tr>
+    <tr><td>Modération</td><td class="v a">Une personne, invisible</td><td class="v b">2 modérateurs sur 3, raison publique, réversible</td></tr>
+    <tr><td>Note moyenne</td><td class="v a">Calculée par l'opérateur</td><td class="v b">Calculée par le contrat</td></tr>
+    <tr><td>Contrôle par un tiers</td><td class="v a">Impossible</td><td class="v b">Le navigateur relit le contrat sans notre serveur</td></tr>
+  </table>
+  <div class="trust r" style="--i:4">
+    <div class="card"><span class="pill acc">Confiance restante</span><p><b>Modérateurs</b> : 2 sur 3, fixés au déploiement. Ils masquent, jamais ne suppriment.</p></div>
+    <div class="card"><span class="pill acc">Confiance restante</span><p><b>Administrateur</b> : valide les commerces. Aucun pouvoir sur les avis.</p></div>
+    <div class="card"><span class="pill bad">Hors garantie</span><p>La blockchain prouve <b>qui</b> a écrit et qu'il a payé, pas que l'avis est <b>vrai</b>.</p></div>
+  </div>
+</section>
+
+<!-- 4 · Architecture -->
+<section class="slide" data-part="Partie 2 · L'architecture" data-title="Architecture et stockage">
+  <div class="head"><p class="eyebrow r">Architecture, rôles, stockage</p>
+    <h2 class="r" style="--i:1">Le contrat fait foi, le serveur n'est qu'une copie</h2></div>
+  <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:26px;flex:1;min-height:0">
+    <div class="card r" style="--i:2;padding:10px 12px;display:grid;gap:8px;align-content:start">
+      <svg id="arch" viewBox="0 0 900 470" style="width:100%;display:block" role="img" aria-label="Architecture : navigateur, MetaMask, serveur, indexeur, PostgreSQL, nœud Hardhat"></svg>
+      <div class="row" style="padding:0 6px 6px"><span class="hint">Jouer un flux :</span>
+        <button class="btn" type="button" data-flow="login">Connexion</button>
+        <button class="btn" type="button" data-flow="buy">Achat</button>
+        <button class="btn" type="button" data-flow="review">Avis</button>
+        <button class="btn" type="button" data-flow="verify">Vérification</button></div>
+    </div>
+    <div class="store r" style="--i:3">
+      <div class="card" style="border-color:var(--gold)"><span class="pill gold">On-chain · public, définitif</span>
+        <ul><li>Commerces, produits et prix</li><li>Achats : la preuve d'achat</li><li>Avis et réponses, <b>texte en clair</b></li><li>Votes et décisions de modération</li><li>Soldes à retirer</li></ul></div>
+      <div class="card"><span class="pill acc">Hors chaîne · PostgreSQL</span>
+        <ul><li>Descriptions, logos, signalements</li><li>Sessions, notifications</li><li>Copie indexée, <b>reconstructible</b></li></ul></div>
+      <p class="take" style="font-size:19px">Le serveur n'a <b>aucune clé</b> : il ne peut ni payer, ni écrire, ni modérer.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Séquence -->
+<section class="slide" data-part="Partie 2 · L'architecture" data-title="Diagramme de séquence">
+  <div class="head"><p class="eyebrow r">Diagramme de séquence</p>
+    <h2 class="r" style="--i:1">De l'achat à l'avis vérifiable</h2></div>
+  <div class="card r" style="--i:2;padding:8px 14px;flex:1;min-height:0;display:grid;grid-template-rows:1fr auto;gap:4px">
+    <svg class="seq" id="seq" viewBox="0 0 1400 600" style="width:100%;height:100%;display:block" role="img" aria-label="Diagramme de séquence de l'achat puis de l'avis"></svg>
+    <div class="row" style="justify-content:space-between"><span class="hint">Orange : signé dans MetaMask · vert : événement du contrat · pointillés : lecture</span><button class="btn" id="seqReplay" type="button">Rejouer</button></div>
+  </div>
+</section>
+
+<!-- 6 · Contrat -->
+<section class="slide" data-part="Partie 3 · Le contrat" data-title="Le contrat TrustReview.sol">
+  <div class="head"><p class="eyebrow r">Contrat : états, fonctions, permissions, événements</p>
+    <h2 class="r" style="--i:1">Chaque fonction vérifie qui appelle, et dans quel état</h2></div>
+  <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:26px;flex:1;min-height:0">
+    <div class="card r" style="--i:2;padding:12px 16px;display:grid;gap:6px;align-content:start">
+      <svg class="sm" id="smSvg" viewBox="0 0 620 470" style="width:100%;display:block" role="img" aria-label="Machines à états du commerce et de l'avis"></svg>
+      <div class="row"><button class="btn" id="smPlay" type="button">Animer les états</button><span class="hint">aucune transition ne mène à « supprimé »</span></div>
+    </div>
+    <table class="fn r" style="--i:3" id="fnTable">
+      <tr><th>Fonction</th><th>Qui peut l'appeler</th><th>Événement</th></tr>
+      <tr><td>applyShop · addProduct</td><td>Commerçant</td><td>ShopApplied · ProductAdded</td></tr>
+      <tr><td>approveShop · suspendShop</td><td>Administrateur (owner)</td><td>ShopStatusChanged</td></tr>
+      <tr><td>buy (payable)</td><td>Client ≠ commerçant, prix exact</td><td>Purchased</td></tr>
+      <tr><td>writeReview</td><td>L'acheteur de cet achat</td><td>ReviewPosted</td></tr>
+      <tr><td>editReview</td><td>L'auteur, une fois, ≤ 7 jours</td><td>ReviewEdited</td></tr>
+      <tr><td>replyToReview · refund</td><td>Le commerçant du commerce</td><td>ReplyPosted · Refunded</td></tr>
+      <tr><td>voteHide · voteRestore</td><td>Les 3 modérateurs fixes</td><td>ContentHidden · Restored</td></tr>
+      <tr><td>withdraw</td><td>Tout créancier</td><td>Withdrawn</td></tr>
+      <tr><td style="color:var(--bad)">deleteReview</td><td style="color:var(--bad)">Personne : la fonction n'existe pas</td><td style="color:var(--bad)">—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7 · Règles métier -->
+<section class="slide" data-part="Partie 3 · Le contrat" data-title="Les règles métier">
+  <div class="head"><p class="eyebrow r">Règles métier propres au sujet</p>
+    <h2 class="r" style="--i:1">Essayez de tricher : le contrat décide</h2></div>
+  <div class="sim">
+    <div class="r" style="--i:2;display:grid;gap:14px;align-content:start">
+      <div><label for="simWho">Qui signe la transaction ?</label>
+        <select id="simWho">
+          <option value="nour">Nour, cliente qui a acheté (achat n° 6)</option>
+          <option value="sarra">Sarra, une autre cliente</option>
+          <option value="cafe">Café Yasmine, le commerçant</option>
+          <option value="mod">Modérateur 1</option>
+        </select></div>
+      <div><label for="simWhat">Quelle action ?</label>
+        <select id="simWhat">
+          <option value="review">Noter l'achat n° 6 (4★)</option>
+          <option value="six">Noter l'achat n° 6 avec 6★</option>
+          <option value="buy">Acheter un café crème chez Café Yasmine</option>
+          <option value="edit">Modifier l'avis n° 1 d'Amine</option>
+          <option value="hide">Voter pour masquer l'avis n° 1</option>
+          <option value="delete">Supprimer l'avis n° 1</option>
+        </select></div>
+      <div class="row"><button class="btn primary" id="simRun" type="button">Envoyer au contrat</button><button class="btn" id="simReset" type="button">Réinitialiser</button></div>
+      <div class="consts">
+        <div><b>90 j</b><span>pour noter après l'achat</span></div>
+        <div><b>1 fois</b><span>modifier, sous 7 jours</span></div>
+        <div><b>30 j</b><span>entre 2 avis d'un wallet sur un commerce</span></div>
+        <div><b>2 %</b><span>commission : chaque faux achat coûte</span></div>
+        <div><b>500</b><span>octets maximum par avis</span></div>
+        <div><b>2 / 3</b><span>modérateurs pour masquer</span></div>
+      </div>
+    </div>
+    <div class="card r" style="--i:3;display:grid;gap:12px;align-content:start">
+      <h3 id="simTitle">Vérifications du contrat</h3>
+      <ul class="chk" id="simChecks"></ul>
+      <div class="verdict wait" id="simVerdict">Choisissez, puis envoyez</div>
+      <p class="note" id="simNote" style="font-size:17px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Intégrité et synchronisation -->
+<section class="slide" data-part="Partie 4 · Confiance et intégrité" data-title="Intégrité et synchronisation">
+  <div class="head"><p class="eyebrow r">Intégrité et synchronisation</p>
+    <h2 class="r" style="--i:1">Signatures et hash rendent l'historique infalsifiable</h2></div>
+  <div class="card r" style="--i:2;display:grid;gap:12px">
+    <div class="row" style="justify-content:space-between"><h3>Hash d'un bloc = keccak256(en-tête), recopié dans le bloc suivant</h3>
+      <div class="row"><button class="btn" id="mcTamper" type="button">Modifier l'avis du bloc #45</button><button class="btn" id="mcReset" type="button">Restaurer</button></div></div>
+    <div class="mchain" id="mchain"></div>
+    <p class="note" id="mcMsg" style="font-size:18px">Modèle simplifié de l'en-tête ; sur notre nœud, <span class="mono">npm run blocs</span> recalcule le vrai hash Keccak-256 et retrouve celui du nœud.</p>
+  </div>
+  <div class="pillars">
+    <div class="card r" style="--i:3"><span class="pill gold">Signature</span><p>MetaMask signe avec la clé privée : la signature prouve <b>qui</b> agit, c'est <span class="mono">msg.sender</span>.</p><span class="mono">ECDSA · chapitre 2</span></div>
+    <div class="card r" style="--i:4"><span class="pill gold">Hash</span><p>Identifie chaque transaction et chaîne les blocs. Nous ne hachons pas l'avis : il est stocké en clair.</p><span class="mono">Keccak-256</span></div>
+    <div class="card r" style="--i:5"><span class="pill acc">Indexeur</span><p>Seul à écrire la copie en base. Idempotent sur (txHash, logIndex). Base reconstructible.</p><span class="mono">npm run indexer:rebuild</span></div>
+    <div class="card r" style="--i:6"><span class="pill ok">Vérification</span><p>Le navigateur lit l'avis <b>directement dans le contrat</b> et compare avec le site.</p><span class="mono">page « Vérifier un avis »</span></div>
+  </div>
+</section>
+
+<!-- 9 · Environnement -->
+<section class="slide" data-part="Partie 5 · Mise en œuvre" data-title="Environnement et déploiement">
+  <div class="head"><p class="eyebrow r">Environnement, déploiement, interaction</p>
+    <h2 class="r" style="--i:1">Tout tourne en local, reproductible en 4 commandes</h2></div>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:26px;flex:1;min-height:0">
+    <div class="r" style="--i:2;display:grid;gap:10px;align-content:start">
+      <div class="term" id="term" aria-label="Terminal : lancement du projet"></div>
+      <div class="row"><button class="btn" id="termReplay" type="button">Rejouer</button><span class="hint">comptes et ETH de test uniquement · aucune clé privée dans le dépôt</span></div>
+    </div>
+    <div class="r" style="--i:3;display:grid;gap:14px;align-content:start">
+      <table class="stack">
+        <tr><td>Contrat</td><td>Solidity 0.8.28 · Hardhat 2.30 · OpenZeppelin 5.6</td></tr>
+        <tr><td>Backend</td><td>Node.js · Express 5 · TypeScript · Prisma · PostgreSQL 16 (Docker) · ethers 6</td></tr>
+        <tr><td>Frontend</td><td>React 19 · Vite · Tailwind · TanStack Query · MetaMask</td></tr>
+        <tr><td>Tests</td><td>Hardhat (Mocha / Chai) · Vitest contre un vrai nœud</td></tr>
+      </table>
+      <div class="card" style="display:grid;gap:8px">
+        <h3>Interaction</h3>
+        <p class="note" style="font-size:18px"><b>Déploiement</b> : un script déploie le contrat et écrit son adresse et son ABI pour le backend et le frontend.</p>
+        <p class="note" style="font-size:18px"><b>Écriture</b> : l'utilisateur signe chaque action dans MetaMask (réseau Hardhat, chain 31337).</p>
+        <p class="note" style="font-size:18px"><b>Lecture</b> : le site lit la copie via l'API ; la vérification lit le contrat directement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · Résultats -->
+<section class="slide" data-part="Partie 5 · Mise en œuvre" data-title="Tests, preuves et limites">
+  <div class="head"><p class="eyebrow r">Résultats des tests, preuves, limites</p>
+    <h2 class="r" style="--i:1">69 tests automatisés, et des refus démontrés en direct</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:22px;align-items:start">
+    <div class="r" style="--i:2"><div class="big" data-count="39">0</div><p class="note">tests du contrat : chaque règle réussie et refusée, délais, quorum, réentrance</p></div>
+    <div class="r" style="--i:3"><div class="big" data-count="30">0</div><p class="note">tests backend contre un vrai nœud : signature, indexation, base falsifiée</p></div>
+    <div class="r" style="--i:4"><div class="big" data-count="10">0</div><p class="note">refus rejoués par <span class="mono">npm run demo:refus</span></p></div>
+    <div class="card r" style="--i:5;padding:12px 14px">
+      <p class="hint" style="margin-bottom:4px">Gas mesuré sur notre contrat</p>
+      <svg class="gas" id="gas" viewBox="0 0 520 210" style="width:100%;display:block" role="img" aria-label="Gas consommé par fonction"></svg>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="card r" style="--i:6"><h3 style="margin-bottom:6px">Preuves montrées en démonstration</h3>
+      <ul class="lim"><li>Achat puis avis vérifié, confirmés sur la blockchain</li><li>Refus : <span class="mono">AlreadyReviewed</span>, <span class="mono">NotBuyer</span>, <span class="mono">SelfPurchase</span>, et en contournant le site</li><li>Base falsifiée détectée, puis reconstruite</li></ul></div>
+    <div class="card r" style="--i:7;border-color:var(--bad)"><h3 style="margin-bottom:6px">Limites assumées</h3>
+      <ul class="lim"><li>Achats fictifs depuis d'autres wallets (Sybil) : coûteux, pas impossibles</li><li>La blockchain prouve qui a écrit, pas la vérité</li><li>Texte public et définitif ; coût en gas ; réseau local</li></ul></div>
+  </div>
+  <p class="take r" style="--i:8">Place à la <b>démonstration en direct</b>.</p>
+</section>
+
+<div class="bar">
+  <span class="part" id="barPart"></span>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <span class="count" id="barCount"></span>
+  <button class="btn" id="bPrev" type="button" aria-label="Diapositive précédente">←</button>
+  <button class="btn" id="bNext" type="button" aria-label="Diapositive suivante">→</button>
+  <button class="btn" id="bPlan" type="button" title="Plan (P)">Plan</button>
+  <button class="btn" id="bNotes" type="button" title="Vue présentateur (N)">Notes</button>
+  <button class="btn" id="bFull" type="button" title="Plein écran (F)">Plein écran</button>
+</div>
+<div id="overview" hidden></div>
+<div id="pvHelp" class="card" hidden style="position:absolute;left:88px;right:88px;bottom:84px;z-index:8;font-size:20px;border-color:var(--accent)">Le navigateur a bloqué la nouvelle fenêtre. Ouvrez le même lien dans un autre onglet en ajoutant <b class="mono">#presenter</b> à la fin de l'adresse.</div>
+
+</div></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const S = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const T = (s, attrs, parent) => { const t = S("text", attrs, parent); t.textContent = s; return t; };
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ═══════════ Keccak-256 (Ethereum), self-contained, checked against ethers ═══════════ */
+const RC = [0x1n, 0x8082n, 0x800000000000808an, 0x8000000080008000n, 0x808bn, 0x80000001n, 0x8000000080008081n, 0x8000000000008009n, 0x8an, 0x88n, 0x80008009n, 0x8000000an, 0x8000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n, 0x8000000000008002n, 0x8000000000000080n, 0x800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x80000001n, 0x8000000080008008n];
+const ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]];
+const M64 = (1n << 64n) - 1n;
+const rotl = (v, n) => (n === 0 ? v : ((v << BigInt(n)) | (v >> BigInt(64 - n))) & M64);
+function keccakF(A) {
+  for (let r = 0; r < 24; r++) {
+    const C = [0, 1, 2, 3, 4].map((x) => A[x] ^ A[x + 5] ^ A[x + 10] ^ A[x + 15] ^ A[x + 20]);
+    const D = [0, 1, 2, 3, 4].map((x) => C[(x + 4) % 5] ^ rotl(C[(x + 1) % 5], 1));
+    for (let i = 0; i < 25; i++) A[i] ^= D[i % 5];
+    const B = new Array(25);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rotl(A[x + 5 * y], ROT[x][y]);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) A[x + 5 * y] = B[x + 5 * y] ^ (~B[((x + 1) % 5) + 5 * y] & M64 & B[((x + 2) % 5) + 5 * y]);
+    A[0] ^= RC[r];
+  }
+}
+function keccak256Hex(bytes) {
+  const rate = 136, len = bytes.length, padLen = rate - (len % rate);
+  const p = new Uint8Array(len + padLen); p.set(bytes); p[len] ^= 0x01; p[p.length - 1] ^= 0x80;
+  const A = new Array(25).fill(0n);
+  for (let off = 0; off < p.length; off += rate) {
+    for (let i = 0; i < rate / 8; i++) { let v = 0n; for (let b = 7; b >= 0; b--) v = (v << 8n) | BigInt(p[off + i * 8 + b]); A[i] ^= v; }
+    keccakF(A);
+  }
+  let out = "";
+  for (let i = 0; i < 4; i++) { let v = A[i]; for (let b = 0; b < 8; b++) { out += Number(v & 0xffn).toString(16).padStart(2, "0"); v >>= 8n; } }
+  return out;
+}
+const enc = new TextEncoder();
+const k256 = (s) => "0x" + keccak256Hex(enc.encode(s));
+const short = (h, a = 8, b = 6) => h.slice(0, a + 2) + "…" + h.slice(-b);
+
+/* ═══════════ Navigation ═══════════ */
+const stage = $("#stage"), slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const PV = location.hash === "#presenter";
+let bc = null; try { if ("BroadcastChannel" in window) bc = new BroadcastChannel("trustreview-soutenance"); } catch (e) {}
+const prog = $("#prog"); slides.forEach(() => prog.appendChild(document.createElement("i")));
+function fit() { const s = Math.min((innerWidth - 16) / 1600, (innerHeight - 16) / 900); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener("resize", fit); fit();
+const enter = {};
+function go(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => { s.classList.toggle("active", k === i); s.classList.toggle("past", k < i); });
+  cur = i; const s = slides[i];
+  $("#barPart").textContent = s.dataset.part; $("#barCount").textContent = `${i + 1} / ${slides.length}`;
+  [...prog.children].forEach((b, k) => b.classList.toggle("done", k <= i));
+  if (enter[i]) enter[i]();
+  if (location.hash !== "#s" + (i + 1)) { try { history.replaceState(null, "", "#s" + (i + 1)); } catch (e) {} }
+  if (bc) try { bc.postMessage({ i }); } catch (e) {}
+}
+function next() { const st = slides[cur].querySelector(".step:not(.on)"); if (st) { st.classList.add("on"); stepHook(st); return; } go(cur + 1); }
+function prev() { const on = [...slides[cur].querySelectorAll(".step.on")]; if (on.length) { const st = on.pop(); st.classList.remove("on"); stepHook(st, true); return; } go(cur - 1); }
+addEventListener("keydown", (e) => {
+  if (PV || e.target.matches("input, select, textarea")) return;
+  if (e.key === "n" || e.key === "N") { openPresenter(); return; }
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") go(0); else if (e.key === "End") go(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") full();
+  else if (e.key === "p" || e.key === "P" || e.key === "Escape") togglePlan(e.key !== "Escape" ? undefined : false);
+});
+function full() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} }
+$("#bNext").onclick = next; $("#bPrev").onclick = prev; $("#bFull").onclick = full; $("#bPlan").onclick = () => togglePlan();
+const ov = $("#overview");
+slides.forEach((s, k) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<span>${String(k + 1).padStart(2, "0")} · ${s.dataset.part}</span>${s.dataset.title}`; b.onclick = () => { togglePlan(false); go(k); }; ov.appendChild(b); });
+function togglePlan(v) { ov.hidden = v === undefined ? !ov.hidden : !v; }
+
+/* ═══════════ 1 · Cover: a chain hashed live ═══════════ */
+(function cover() {
+  const box = $("#coverChain");
+  const data = ["#44 · Café Yasmine validé", "#45 · Nour achète un café crème · 0,004 ETH", "#46 · Avis n° 1 · 5★ · achat vérifié"];
+  let parent = k256("bloc 43");
+  data.forEach((d, i) => {
+    const h = k256(parent + "|" + d);
+    if (i) { const a = document.createElement("div"); a.className = "clink r"; a.style.setProperty("--i", 3 + i * 2); a.textContent = "↓ parentHash = hash du bloc précédent"; box.appendChild(a); }
+    const b = document.createElement("div"); b.className = "cblk r"; b.style.setProperty("--i", 4 + i * 2);
+    b.innerHTML = `<div class="k">Bloc ${d.split(" · ")[0]}</div><div class="v">${d.split(" · ").slice(1).join(" · ")}</div><div class="k">parentHash</div><div class="v" style="font-size:13px;color:var(--muted)">${short(parent)}</div><div class="k">hash = keccak256(en-tête)</div><div class="h">${short(h, 14, 10)}</div>`;
+    box.appendChild(b);
+    parent = h;
+  });
+})();
+
+/* ═══════════ 2 · Problem steps + use-case diagram ═══════════ */
+function stepHook(st, back) {
+  const a = st.dataset.act;
+  if (a === "fake") $("#rvFake").style.display = back ? "none" : "";
+  if (a === "del") { $("#rvDel").classList.toggle("gone", !back); $("#rvDelTag").textContent = back ? "" : "supprimé"; }
+  if (a === "edit") { $("#rvEditSt").textContent = back ? "★★☆☆☆" : "★★★★☆"; $("#rvEditTx").textContent = back ? "« Service lent, serveur désagréable. »" : "« Service correct. »"; $("#rvEditTag").textContent = back ? "" : "réécrit"; $("#rvEdit").classList.toggle("fake", !back); }
+}
+(function useCases() {
+  const g = $("#ucDraw");
+  const ucs = [["Acheter un produit", 80], ["Laisser un avis vérifié", 128], ["Modifier son avis (1 fois)", 176], ["Répondre à un avis", 224], ["Voter masquer / rétablir", 272], ["Valider un commerce", 320], ["Vérifier un avis", 368], ["Signaler un contenu", 416]];
+  ucs.forEach(([t, y], i) => {
+    S("ellipse", { cx: 320, cy: y, rx: 140, ry: 20, fill: "#e4e8f7", stroke: "#2e3f8f", "stroke-width": 1.5 }, g);
+    T(t, { x: 320, y: y + 5, "text-anchor": "middle", "font-size": 15, fill: "#1b1d26" }, g);
+  });
+  const actor = (x, y, name, side) => {
+    S("circle", { cx: x, cy: y - 22, r: 9, fill: "none", stroke: "#1b1d26", "stroke-width": 2 }, g);
+    S("path", { d: `M${x},${y - 13} v20 M${x - 12},${y - 4} h24 M${x},${y + 7} l-9,14 M${x},${y + 7} l9,14`, stroke: "#1b1d26", "stroke-width": 2, fill: "none" }, g);
+    T(name, { x, y: y + 40, "text-anchor": "middle", "font-size": 14, "font-weight": 600, fill: "#1b1d26" }, g);
+    return side;
+  };
+  const links = [];
+  actor(70, 110, "Client"); links.push([70, 110, [80, 128, 176, 368, 416]]);
+  actor(70, 300, "Visiteur"); links.push([70, 300, [368]]);
+  actor(570, 90, "Commerçant"); links.push([570, 90, [224, 80]]);
+  actor(570, 250, "Modérateurs ×3"); links.push([570, 250, [272]]);
+  actor(570, 390, "Administrateur"); links.push([570, 390, [320]]);
+  links.forEach(([x, y, targets]) => targets.forEach((ty) => {
+    if (x < 320 && ty === 80 && y > 200) return;
+    const tx = x < 320 ? 180 : 460;
+    if (x > 320 && ty === 80) return;
+    S("line", { x1: x < 320 ? x + 16 : x - 16, y1: y - 6, x2: tx, y2: ty, stroke: "#9b9eaa", "stroke-width": 1.4 }, g);
+  }));
+})();
+
+/* ═══════════ 3 · Why: compare columns ═══════════ */
+function why(showB) {
+  document.querySelectorAll(".cmp td.v.a").forEach((td, i) => { td.classList.toggle("bad", !showB); td.style.opacity = showB ? ".45" : "1"; });
+  document.querySelectorAll(".cmp td.v.b").forEach((td, i) => { td.classList.remove("ok"); td.style.opacity = showB ? "1" : ".35"; if (showB) setTimeout(() => td.classList.add("ok"), reduce ? 0 : i * 160); });
+  $("#whyA").classList.toggle("on", !showB); $("#whyB").classList.toggle("on", showB);
+}
+$("#whyA").onclick = () => why(false); $("#whyB").onclick = () => why(true);
+enter[2] = () => why(false);
+
+/* ═══════════ 4 · Architecture flows ═══════════ */
+const NODES = {
+  nav: { x: 20, y: 30, w: 230, h: 100, t: "Navigateur", s: "React · ethers.js" },
+  mm: { x: 20, y: 205, w: 230, h: 90, t: "MetaMask", s: "clé privée · signe", c: "mm" },
+  api: { x: 330, y: 30, w: 230, h: 100, t: "Serveur API", s: "Express · aucune clé" },
+  idx: { x: 330, y: 205, w: 230, h: 90, t: "Indexeur", s: "lit les événements" },
+  db: { x: 330, y: 360, w: 230, h: 90, t: "PostgreSQL", s: "copie reconstructible" },
+  hh: { x: 640, y: 30, w: 240, h: 130, t: "Nœud Hardhat", s: "EVM · TrustReview.sol" },
+  ch: { x: 640, y: 225, w: 240, h: 225, t: "Chaîne de blocs", s: "chaque bloc → hash du précédent" },
+};
+const LINKS = {
+  "nav-api": "M250,80 H330", "nav-mm": "M135,130 V205", "mm-hh": "M250,250 H290 V180 H760 V160",
+  "nav-hh": "M135,30 V12 H760 V30", "api-hh": "M560,80 H640", "idx-hh": "M560,240 H600 V140 H640",
+  "idx-db": "M445,295 V360", "api-db": "M330,115 H310 V405 H330", "api-idx": "M445,130 V205", "hh-ch": "M840,160 V225",
+};
+const arch = $("#arch"), lkEl = {}, ndEl = {};
+const gl = S("g", {}, arch); for (const [k, d] of Object.entries(LINKS)) lkEl[k] = S("path", { d, class: "lk" }, gl);
+const gn = S("g", {}, arch);
+for (const [k, n] of Object.entries(NODES)) {
+  const g = S("g", { class: "n-g " + (n.c || "") }, gn);
+  S("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 12, class: "n-box" }, g);
+  T(n.t, { x: n.x + 18, y: n.y + 34, class: "n-t" }, g);
+  T(n.s, { x: n.x + 18, y: n.y + 58, class: "n-s" }, g);
+  ndEl[k] = g;
+}
+const gBlk = S("g", {}, gn);
+let archBlocks = 44;
+function drawArchBlocks() {
+  gBlk.textContent = "";
+  for (let i = 0; i < 3; i++) {
+    const n = archBlocks - 2 + i, x = 656 + i * 76, y = 315;
+    S("rect", { x, y, width: 64, height: 86, rx: 8, fill: "#f8ecd0", stroke: "#a87510", "stroke-width": 1.8 }, gBlk);
+    T("#" + n, { x: x + 10, y: y + 26, "font-size": 15, "font-family": "IBM Plex Mono", fill: "#1b1d26" }, gBlk);
+    T(k256("b" + n).slice(2, 8), { x: x + 10, y: y + 50, "font-size": 12, "font-family": "IBM Plex Mono", fill: "#a87510" }, gBlk);
+    if (i) S("path", { d: `M${x - 12},${y + 43} h9`, stroke: "#a87510", "stroke-width": 2 }, gBlk);
+  }
+}
+drawArchBlocks();
+const gfx = S("g", {}, arch);
+function focus(nodes, links) {
+  for (const [k, g] of Object.entries(ndEl)) { g.classList.toggle("on", nodes.includes(k)); g.classList.toggle("dim", nodes.length > 0 && !nodes.includes(k)); }
+  for (const [k, p] of Object.entries(lkEl)) { p.classList.toggle("on", links.includes(k)); p.classList.toggle("dim", links.length > 0 && !links.includes(k)); }
+}
+function packet(link, label, kind, rev) {
+  const path = lkEl[link], len = path.getTotalLength();
+  const g = S("g", { class: "pk k-" + kind }, gfx);
+  const w = label.length * 8.6 + 18;
+  const r = S("rect", { width: w, height: 26, rx: 13 }, g), t = T(label, {}, g), c = S("circle", { r: 8 }, g);
+  const dur = reduce ? 1 : 1100;
+  return new Promise((res) => {
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const p = path.getPointAtLength((rev ? 1 - e : e) * len);
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+      const lx = Math.max(2, Math.min(898 - w, p.x - w / 2)), ly = Math.max(0, p.y - 38);
+      r.setAttribute("x", lx); r.setAttribute("y", ly); t.setAttribute("x", lx + 9); t.setAttribute("y", ly + 18);
+      if (k < 1) requestAnimationFrame(step); else setTimeout(() => { g.remove(); res(); }, 200);
+    };
+    requestAnimationFrame(step);
+  });
+}
+const FLOWS = {
+  login: { n: ["nav", "mm", "api", "db"], l: ["nav-api", "nav-mm", "api-db"], seq: [["nav-api", "demande un nonce", "rest"], ["nav-api", "message à signer", "rest", 1], ["nav-mm", "signer (gratuit)", "sig"], ["nav-mm", "signature", "sig", 1], ["nav-api", "vérifie → adresse", "rest"], ["api-db", "session", "rest"]] },
+  buy: { n: ["nav", "mm", "hh", "ch"], l: ["nav-mm", "mm-hh", "hh-ch"], seq: [["nav-mm", "buy(1) + 0,004 ETH", "sig"], ["mm-hh", "transaction signée", "sig"], ["hh-ch", "nouveau bloc", "hash", 0, true]] },
+  review: { n: ["nav", "mm", "hh", "ch", "idx", "db"], l: ["nav-mm", "mm-hh", "hh-ch", "idx-hh", "idx-db"], seq: [["nav-mm", "writeReview(6, 4★)", "sig"], ["mm-hh", "transaction signée", "sig"], ["hh-ch", "ReviewPosted", "log", 0, true], ["idx-hh", "lit l'événement", "log", 1], ["idx-db", "copie l'avis", "log"]] },
+  verify: { n: ["nav", "api", "db", "hh"], l: ["nav-api", "api-db", "nav-hh"], seq: [["nav-api", "GET /reviews/1", "rest"], ["api-db", "copie", "rest", 1], ["nav-hh", "getReview(1) en direct", "hash"], ["nav-hh", "original", "hash", 1]] },
+};
+let flowRun = 0;
+async function playFlow(name) {
+  const id = ++flowRun, f = FLOWS[name];
+  document.querySelectorAll("[data-flow]").forEach((b) => b.classList.toggle("on", b.dataset.flow === name));
+  gfx.textContent = ""; focus(f.n, f.l);
+  for (const [l, lab, k, rev, blk] of f.seq) {
+    if (id !== flowRun) return;
+    await packet(l, lab, k, rev);
+    if (blk) { archBlocks++; drawArchBlocks(); }
+    await wait(reduce ? 0 : 150);
+  }
+}
+document.querySelectorAll("[data-flow]").forEach((b) => (b.onclick = () => playFlow(b.dataset.flow)));
+enter[3] = () => { focus([], []); gfx.textContent = ""; document.querySelectorAll("[data-flow]").forEach((b) => b.classList.remove("on")); setTimeout(() => cur === 3 && playFlow("review"), 700); };
+
+/* ═══════════ 5 · Sequence diagram ═══════════ */
+const seq = $("#seq");
+const LIFE = [["Client (Nour)", 90], ["Frontend", 300], ["MetaMask", 510], ["TrustReview.sol", 760], ["Indexeur", 1010], ["PostgreSQL", 1250]];
+const lx = Object.fromEntries(LIFE.map(([n, x], i) => [i, x]));
+LIFE.forEach(([n, x]) => {
+  const g = S("g", { class: "actor" }, seq);
+  S("rect", { x: x - 82, y: 6, width: 164, height: 40, rx: 8 }, g);
+  T(n, { x, y: 32, "text-anchor": "middle" }, g);
+  S("line", { x1: x, y1: 46, x2: x, y2: 596, class: "ll" }, seq);
+});
+S("defs", {}, seq).innerHTML = ["#2e3f8f", "#bd5c18", "#1d6a4d", "#a87510"].map((c, i) => `<marker id="ar${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("");
+const MSGS = [
+  [0, 1, "Acheter « Café crème »", 0], [1, 2, "buy(1) + 0,004 ETH", 1], [2, 3, "transaction signée", 1],
+  [3, 3, "vérifie, crédite 98 % / 2 %", 0], [3, 4, "Purchased", 2, "dash"], [4, 5, "achat copié", 2],
+  [0, 1, "Laisser un avis 4★", 0], [1, 2, "writeReview(6, 4, texte)", 1], [2, 3, "transaction signée", 1],
+  [3, 3, "7 vérifications, texte stocké", 0], [3, 4, "ReviewPosted", 2, "dash"], [4, 5, "avis + moyenne", 2],
+  [1, 3, "getReview(6) : vérification directe", 3, "dash"],
+];
+const COL = ["#2e3f8f", "#bd5c18", "#1d6a4d", "#a87510"];
+const msgEls = MSGS.map(([a, b, label, c, style], i) => {
+  const y = 80 + i * 39.5, g = S("g", { class: "msg" }, seq), col = COL[c];
+  if (a === b) {
+    S("path", { d: `M${lx[a]},${y - 8} h46 v18 h-40`, stroke: col, "marker-end": `url(#ar${c})` }, g);
+    T(label, { x: lx[a] + 56, y: y + 6 }, g);
+  } else {
+    const x1 = lx[a], x2 = lx[b];
+    S("line", { x1, y1: y, x2: x2 + (x2 > x1 ? -4 : 4), y2: y, stroke: col, "stroke-dasharray": style === "dash" ? "7 6" : "", "marker-end": `url(#ar${c})` }, g);
+    T(label, { x: (x1 + x2) / 2, y: y - 7, "text-anchor": "middle" }, g);
+  }
+  T(String(i + 1).padStart(2, "0"), { x: 12, y: y + 5, class: "num" }, g);
+  return g;
+});
+let seqRun = 0;
+async function playSeq() {
+  const id = ++seqRun;
+  msgEls.forEach((g) => g.classList.remove("on"));
+  for (const g of msgEls) { if (id !== seqRun) return; await wait(reduce ? 0 : 420); g.classList.add("on"); }
+}
+$("#seqReplay").onclick = playSeq; enter[4] = playSeq;
+
+/* ═══════════ 6 · State machines ═══════════ */
+const sm = $("#smSvg");
+S("defs", {}, sm).innerHTML = `<marker id="smA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#676a79"/></marker>`;
+const st = {};
+const state = (key, x, y, w, label, cls = "") => { const g = S("g", { class: "st " + cls }, sm); S("rect", { x, y, width: w, height: 44, rx: 22 }, g); T(label, { x: x + w / 2, y: y + 28, "text-anchor": "middle" }, g); st[key] = g; };
+const edge = (d, label, lxp, lyp) => { S("path", { d, class: "ed", "marker-end": "url(#smA)" }, sm); if (label) T(label, { x: lxp, y: lyp, class: "el" }, sm); };
+T("Commerce", { x: 10, y: 24, "font-size": 18, "font-weight": 600, fill: "#1b1d26" }, sm);
+state("pend", 10, 50, 130, "En attente"); state("act", 240, 50, 110, "Actif", "ok"); state("sus", 450, 50, 150, "Suspendu", "bad"); state("rej", 10, 150, 130, "Refusé");
+edge("M140,72 H236", "approveShop", 148, 64); edge("M350,64 H446", "suspendShop", 358, 56); edge("M446,84 H354", "reinstate", 370, 108); edge("M75,94 V146", "rejectShop", 84, 126);
+T("Avis", { x: 10, y: 250, "font-size": 18, "font-weight": 600, fill: "#1b1d26" }, sm);
+state("achat", 10, 275, 130, "Achat payé"); state("vis", 240, 275, 120, "Visible", "ok"); state("hid", 450, 275, 150, "Masqué", "bad");
+edge("M140,297 H236", "writeReview", 148, 289); edge("M360,289 H446", "2 votes", 375, 281); edge("M446,309 H364", "2 votes", 382, 333);
+S("path", { d: "M300,319 v24 h-34 v-24", class: "ed", "marker-end": "url(#smA)" }, sm); T("editReview (1 fois)", { x: 170, y: 366, class: "el" }, sm);
+state("del", 240, 395, 160, "Supprimé ?", "bad");
+S("line", { x1: 250, y1: 400, x2: 390, y2: 434, stroke: "#a03e2d", "stroke-width": 3 }, sm); S("line", { x1: 390, y1: 400, x2: 250, y2: 434, stroke: "#a03e2d", "stroke-width": 3 }, sm);
+T("aucune fonction", { x: 412, y: 422, class: "el", fill: "#a03e2d" }, sm);
+let smRun = 0;
+async function playSm() {
+  const id = ++smRun, order = ["pend", "act", "sus", "act", "achat", "vis", "hid", "vis"];
+  for (const k of order) { if (id !== smRun) return; Object.values(st).forEach((g) => g.classList.remove("cur")); st[k].classList.add("cur"); await wait(reduce ? 0 : 750); }
+  Object.values(st).forEach((g) => g.classList.remove("cur"));
+}
+$("#smPlay").onclick = playSm; enter[5] = () => setTimeout(() => cur === 5 && playSm(), 600);
+document.querySelectorAll("#fnTable tr").forEach((tr) => { tr.addEventListener("mouseenter", () => tr.classList.add("hl")); tr.addEventListener("mouseleave", () => tr.classList.remove("hl")); });
+
+/* ═══════════ 7 · Contract simulator (same check order as TrustReview.sol) ═══════════ */
+let simState = { reviewed: false };
+const WHO = { nour: "Nour", sarra: "Sarra", cafe: "Café Yasmine", mod: "Modérateur 1" };
+function simulate(who, what) {
+  const c = [];
+  const pass = (t, e) => c.push([t, e, true]);
+  const fail = (t, e) => { c.push([t, e, false]); return { checks: c, ok: false, err: e }; };
+  if (what === "delete") return { checks: [["La fonction deleteReview existe ?", "aucune", false]], ok: false, err: "aucune fonction : impossible pour tout le monde" };
+  if (what === "review" || what === "six") {
+    pass("L'achat n° 6 existe", "PurchaseNotFound");
+    if (who !== "nour") return fail("msg.sender est l'acheteur (Nour)", "NotBuyer");
+    pass("msg.sender est l'acheteur (Nour)", "NotBuyer");
+    if (simState.reviewed) return fail("Cet achat n'a pas encore d'avis", "AlreadyReviewed");
+    pass("Cet achat n'a pas encore d'avis", "AlreadyReviewed");
+    pass("Moins de 90 jours depuis l'achat", "ReviewWindowClosed");
+    if (what === "six") return fail("Note entre 1 et 5", "InvalidRating");
+    pass("Note entre 1 et 5", "InvalidRating");
+    pass("Texte de 500 octets au plus", "InvalidText");
+    pass("Pas d'avis de ce wallet ici depuis 30 j", "ReviewCooldown");
+    return { checks: c, ok: true, apply: () => (simState.reviewed = true), msg: "Avis publié : ReviewPosted. La moyenne est mise à jour." };
+  }
+  if (what === "buy") {
+    pass("Le produit existe et est en vente", "ProductInactive");
+    pass("Le commerce est actif", "WrongShopStatus");
+    if (who === "cafe") return fail("L'acheteur n'est pas le commerçant", "SelfPurchase");
+    pass("L'acheteur n'est pas le commerçant", "SelfPurchase");
+    pass("Montant = prix exact (0,004 ETH)", "WrongAmount");
+    return { checks: c, ok: true, msg: "Achat enregistré : Purchased. 98 % crédités au commerçant, 2 % à la plateforme." };
+  }
+  if (what === "edit") {
+    pass("L'avis n° 1 existe", "ReviewNotFound");
+    return fail("msg.sender est l'auteur (Amine)", "NotAuthor");
+  }
+  if (what === "hide") {
+    if (who !== "mod") return fail("msg.sender est l'un des 3 modérateurs", "NotModerator");
+    pass("msg.sender est l'un des 3 modérateurs", "NotModerator");
+    pass("Pas l'auteur ni le commerçant de l'avis", "ConflictOfInterest");
+    pass("Pas encore voté sur ce contenu", "AlreadyVoted");
+    return { checks: c, ok: true, msg: "Vote enregistré : 1 sur 2. L'avis reste visible jusqu'au 2e vote." };
+  }
+}
+let simRun = 0;
+async function runSim() {
+  const id = ++simRun, who = $("#simWho").value, what = $("#simWhat").value, res = simulate(who, what);
+  const ul = $("#simChecks"), v = $("#simVerdict");
+  ul.innerHTML = res.checks.map(([t, e]) => `<li><span>${t}</span><code>${e}</code></li>`).join("");
+  v.className = "verdict wait"; v.textContent = `${WHO[who]} signe…`; $("#simNote").textContent = "";
+  const lis = [...ul.children];
+  for (let i = 0; i < res.checks.length; i++) { await wait(reduce ? 0 : 380); if (id !== simRun) return; lis[i].classList.add(res.checks[i][2] ? "ok" : "ko"); }
+  await wait(reduce ? 0 : 250); if (id !== simRun) return;
+  if (res.ok) { v.className = "verdict ok"; v.textContent = "ACCEPTÉ"; $("#simNote").textContent = res.msg; res.apply?.(); }
+  else { v.className = "verdict ko"; v.textContent = what === "delete" ? "IMPOSSIBLE" : "REFUSÉ : " + res.err; $("#simNote").textContent = what === "delete" ? "Le contrat n'a pas de fonction de suppression, et pas de proxy pour la rajouter." : "La transaction est annulée : aucun état ne change. Le nom de l'erreur vient du contrat."; }
+}
+$("#simRun").onclick = runSim;
+$("#simReset").onclick = () => { simState = { reviewed: false }; $("#simChecks").innerHTML = ""; const v = $("#simVerdict"); v.className = "verdict wait"; v.textContent = "Choisissez, puis envoyez"; $("#simNote").textContent = "Réinitialisé : l'achat n° 6 de Nour n'a pas encore d'avis."; };
+
+/* ═══════════ 8 · Mini-chain tampering ═══════════ */
+const MC0 = ["Café Yasmine validé", "Avis n° 1 · 5★ · « Excellent café »", "Avis n° 2 · 3★ · « Attente longue »", "Vote 2/2 · avis n° 4 masqué"];
+let mc = [];
+function mcBuild(datas) { let p = k256("bloc 43"); mc = datas.map((d, i) => { const h = k256(p + "|" + d); const b = { n: 44 + i, d, parent: p, hash: h }; p = h; return b; }); }
+function mcRender() {
+  const box = $("#mchain"); box.innerHTML = "";
+  let broken = false;
+  mc.forEach((b, i) => {
+    const real = k256(b.parent + "|" + b.d);
+    const selfBad = real !== b.hash, linkBad = i > 0 && b.parent !== mc[i - 1].hash;
+    const bad = broken || selfBad || linkBad; if (bad) broken = true;
+    const div = document.createElement("div"); div.className = "mb" + (bad ? " bad" : "");
+    div.innerHTML = `<div class="t">Bloc #${b.n}</div><div class="d">${b.d}</div><div class="r1">parentHash ${short(b.parent, 6, 4)}</div><div class="r1">hash <b>${short(real, 6, 4)}</b></div><div class="s">${selfBad ? "✗ contenu modifié : hash changé" : linkBad ? "✗ parentHash ne correspond plus" : bad ? "✗ invalide (chaîne cassée)" : "✓ valide"}</div>`;
+    box.appendChild(div);
+  });
+  $("#mcMsg").innerHTML = broken
+    ? "<b>Effet domino</b> : le hash du bloc #45 a changé, le bloc #46 pointe encore vers l'ancien, toute la suite devient invalide. Les autres nœuds refusent cette chaîne."
+    : "Modèle simplifié de l'en-tête ; sur notre nœud, <span class=\"mono\">npm run blocs</span> recalcule le vrai hash Keccak-256 et retrouve celui du nœud.";
+}
+mcBuild(MC0); mcRender();
+$("#mcTamper").onclick = () => { mc[1].d = "Avis n° 1 · 1★ · « Café infect »"; mcRender(); };
+$("#mcReset").onclick = () => { mcBuild(MC0); mcRender(); };
+enter[7] = () => { mcBuild(MC0); mcRender(); };
+
+/* ═══════════ 9 · Terminal ═══════════ */
+const TERM = [
+  ["p", "npm run chain"], ["o", "Started HTTP JSON-RPC server at http://127.0.0.1:8545/  · chainId 31337"],
+  ["p", "npm run demo:reset"], ["o", "TrustReview deployed → 0x5FbD…0aa3"], ["g", "✓ 23 transactions de démo (commerces, achats, avis, modération)"],
+  ["p", "npm run dev:api"], ["o", "API listening on http://localhost:4100/api/v1 · indexeur : OK"],
+  ["p", "npm run dev:web"], ["o", "Interface : http://localhost:5174"], ["y", "→ MetaMask : réseau Hardhat Local, comptes de test"],
+];
+let termRun = 0;
+async function playTerm() {
+  const id = ++termRun, box = $("#term"); box.innerHTML = "";
+  for (const [k, line] of TERM) {
+    if (id !== termRun) return;
+    const div = document.createElement("div"); box.appendChild(div);
+    if (k === "p") {
+      div.innerHTML = '<span class="p">$ </span><span class="tx"></span><span class="caret"></span>';
+      const tx = div.querySelector(".tx");
+      for (const ch of line) { if (id !== termRun) return; tx.textContent += ch; await wait(reduce ? 0 : 38); }
+      div.querySelector(".caret").remove(); await wait(reduce ? 0 : 220);
+    } else { div.className = k; div.textContent = line; await wait(reduce ? 0 : 320); }
+  }
+  const c = document.createElement("div"); c.innerHTML = '<span class="p">$ </span><span class="caret"></span>'; box.appendChild(c);
+}
+$("#termReplay").onclick = playTerm; enter[8] = playTerm;
+
+/* ═══════════ 10 · Results: counters + gas chart ═══════════ */
+function countUp() {
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = +el.dataset.count, t0 = performance.now(), dur = reduce ? 1 : 1100;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+(function gasChart() {
+  const g = $("#gas");
+  const rows = [["writeReview, 500 octets", 502077], ["writeReview, 100 octets", 226364], ["buy", 163163], ["writeReview, vide", 149125], ["voteHide", 78093], ["withdraw", 32482]];
+  const max = 520000, x0 = 196, w = 250;
+  rows.forEach(([l, v], i) => {
+    const y = 8 + i * 33;
+    T(l, { x: x0 - 8, y: y + 17, "text-anchor": "end" }, g);
+    const r = S("rect", { x: x0, y, width: 0, height: 22, rx: 4, class: "bar1", "data-w": (v / max) * w }, g);
+    T(v.toLocaleString("fr-FR"), { x: x0 + (v / max) * w + 6, y: y + 17 }, g);
+  });
+  S("line", { x1: x0, y1: 4, x2: x0, y2: 204, class: "ax" }, g);
+})();
+function growGas() { document.querySelectorAll("#gas .bar1").forEach((r, i) => { r.setAttribute("width", 0); setTimeout(() => { r.style.transition = reduce ? "none" : "width .8s cubic-bezier(.2,.7,.2,1)"; r.setAttribute("width", r.dataset.w); }, reduce ? 0 : 300 + i * 90); }); }
+enter[9] = () => { countUp(); growGas(); };
+
+/* ═══════════ Speaker notes + presenter view ═══════════ */
+const NOTES = {
+  "TrustReview": ["Bonjour : Ayoub, Ahmed, Ala Eddine", "Sujet : des avis clients infalsifiables sur Ethereum", "Chacun présente et explique sa partie : contrat (Ayoub), backend (Ahmed), frontend et démo (Ala Eddine)", "À droite : de vrais hash Keccak-256 calculés en direct, chaque bloc pointe vers le précédent"],
+  "Le problème et les acteurs": ["Sur les plateformes d'avis, l'opérateur décide quels avis existent", "Cliquer → 3 fois : faux avis sans achat, critique supprimée, avis réécrit", "Point commun : tout repose sur la confiance envers l'opérateur", "À droite : diagramme de cas d'utilisation, 5 acteurs", "Chaque rôle est limité par le contrat, même l'administrateur"],
+  "Pourquoi une blockchain": ["Cliquer « TrustReview » : les lignes passent au vert une à une", "Ce n'est pas une base qu'on remplace, c'est la confiance qu'on déplace vers le contrat", "Si l'opérateur était fiable, une base suffirait (TD, exercice 5.3)", "Confiance restante : modérateurs 2/3, admin pour les commerces", "Honnêteté : la blockchain prouve qui a écrit, pas que c'est vrai"],
+  "Architecture et stockage": ["Le flux « Avis » se joue tout seul : MetaMask signe, le contrat range l'avis dans un bloc, l'indexeur recopie", "Montrer aussi « Vérification » : le navigateur lit le contrat sans notre serveur", "On-chain : ce qui doit être vérifiable ; hors chaîne : confort", "Le serveur n'a aucune clé : il ne peut ni payer ni écrire"],
+  "Diagramme de séquence": ["Les messages apparaissent un par un", "1 à 6 : l'achat, signé dans MetaMask, vérifié par le contrat, copié par l'indexeur", "7 à 12 : l'avis, avec les 7 vérifications", "13 : n'importe qui relit l'avis directement dans le contrat", "Le serveur ne fait que copier"],
+  "Le contrat TrustReview.sol": ["Cliquer « Animer les états »", "Commerce : en attente → actif ⇄ suspendu (suspendu : plus d'achats, les avis restent)", "Avis : visible ⇄ masqué, jamais supprimé", "Tableau : chaque fonction vérifie msg.sender et l'état", "Dernière ligne : deleteReview n'existe pas"],
+  "Les règles métier": ["Démo du simulateur, 3 essais rapides :", "Nour + Noter → ACCEPTÉ ; recommencer → AlreadyReviewed", "Sarra + Noter → NotBuyer", "Café Yasmine + Acheter → SelfPurchase", "Supprimer → impossible pour tout le monde", "Mêmes vérifications, dans le même ordre, que le vrai contrat"],
+  "Intégrité et synchronisation": ["Cliquer « Modifier l'avis du bloc #45 » : effet domino", "Signature = qui agit ; hash = identifie et chaîne", "On ne hache pas l'avis : il est stocké en clair, protégé par la chaîne de hash", "Indexeur : seul écrivain, base reconstructible", "Vérifier : le navigateur lit le contrat"],
+  "Environnement et déploiement": ["Le terminal joue les 4 commandes", "Hardhat local, chain 31337, ETH de test uniquement", "Le script de déploiement écrit adresse et ABI pour backend et frontend", "MetaMask signe chaque écriture ; aucune clé dans le dépôt"],
+  "Tests, preuves et limites": ["39 tests du contrat, 30 tests backend contre un vrai nœud, 10 refus rejoués", "Gas mesuré : le texte coûte, d'où 500 octets et, en production, une couche 2", "Limites : Sybil, vérité du contenu, texte définitif, réseau local", "Enchaîner sur la démonstration en direct (DEMO.md)"],
+};
+const WHO_SPEAKS = ["Ala Eddine", "Ala Eddine", "Ahmed", "Ahmed", "Ayoub", "Ayoub", "Ayoub", "Ahmed", "Ala Eddine", "Ala Eddine"];
+function openPresenter() { let w = null; try { w = window.open(location.href.split("#")[0] + "#presenter", "presenter"); } catch (e) {} if (!w) { const h = $("#pvHelp"); h.hidden = false; setTimeout(() => (h.hidden = true), 9000); } }
+$("#bNotes").onclick = openPresenter;
+if (bc && !PV) bc.onmessage = (e) => { const d = e.data || {}; if (d.cmd === "next") next(); else if (d.cmd === "prev") prev(); else if (d.cmd === "hello") {} bc.postMessage({ i: cur }); };
+
+if (PV) {
+  document.querySelector(".viewport").hidden = true;
+  document.body.style.overflow = "auto";
+  const pv = document.createElement("div"); pv.id = "pv"; document.body.appendChild(pv);
+  pv.innerHTML = `<header><span class="who" id="pvWho"></span><span class="next" id="pvCount"></span><span style="flex:1"></span><button class="btn" id="pvClock" type="button" title="Démarrer ou remettre à zéro">00:00 / 05:00</button></header>
+    <div class="main"><p class="eyebrow" id="pvPart"></p><h2 class="ttl" id="pvTitle"></h2><ul id="pvNotes"></ul></div>
+    <footer><button class="btn" id="pvPrev" type="button">← Précédent</button><button class="btn primary" id="pvNext" type="button">Suivant →</button><span class="sync" id="pvSync">recherche de la présentation…</span><span style="flex:1"></span><span class="next" id="pvNextT"></span></footer>`;
+  let i = 0, t0 = 0, tick = null, asked = 0, heard = 0;
+  const render = () => { const s = slides[i], nx = slides[i + 1]; $("#pvWho").textContent = WHO_SPEAKS[i]; $("#pvCount").textContent = `diapo ${i + 1} / ${slides.length}`;
+    $("#pvPart").textContent = s.dataset.part; $("#pvTitle").textContent = s.dataset.title;
+    $("#pvNotes").innerHTML = (NOTES[s.dataset.title] || []).map((t) => `<li>${t}</li>`).join("");
+    $("#pvNextT").textContent = nx ? `ensuite : ${nx.dataset.title}${WHO_SPEAKS[i + 1] !== WHO_SPEAKS[i] ? " · " + WHO_SPEAKS[i + 1] : ""}` : "ensuite : démonstration en direct"; };
+  const clock = () => { const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; $("#pvClock").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")} / 05:00`; $("#pvClock").style.color = s > 300 ? "#f08a77" : ""; };
+  $("#pvClock").onclick = () => { t0 = t0 ? 0 : Date.now(); clearInterval(tick); if (t0) tick = setInterval(clock, 500); clock(); };
+  const send = (cmd, dir) => { if (!t0) $("#pvClock").click(); asked = Date.now(); if (bc) bc.postMessage({ cmd });
+    setTimeout(() => { if (heard < asked) { $("#pvSync").textContent = "non reliée : navigation locale"; i = Math.max(0, Math.min(slides.length - 1, i + dir)); render(); } }, 350); };
+  if (bc) bc.onmessage = (e) => { const d = e.data || {}; if (typeof d.i === "number") { i = d.i; heard = Date.now(); $("#pvSync").textContent = "reliée à la présentation"; render(); } };
+  $("#pvNext").onclick = () => send("next", 1); $("#pvPrev").onclick = () => send("prev", -1);
+  addEventListener("keydown", (e) => { if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); send("next", 1); } else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); send("prev", -1); } });
+  render(); if (bc) bc.postMessage({ cmd: "hello" });
+} else {
+  addEventListener("hashchange", () => { const h = +(location.hash.match(/^#s(\d+)$/) || [])[1]; if (h && h - 1 !== cur) go(h - 1); });
+  const h0 = +(location.hash.match(/^#s(\d+)$/) || [])[1]; go(h0 ? h0 - 1 : 0);
+}
+})();
+</script>
