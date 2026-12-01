@@ -923,7 +923,7 @@ const NOTES = {
   "Environnement et déploiement": ["Le terminal joue les 4 commandes", "Hardhat local, chain 31337, ETH de test uniquement", "Le script de déploiement écrit adresse et ABI pour backend et frontend", "MetaMask signe chaque écriture ; aucune clé dans le dépôt"],
   "Tests, preuves et limites": ["39 tests du contrat, 30 tests backend contre un vrai nœud, 10 refus rejoués", "Gas mesuré : le texte coûte, d'où 500 octets et, en production, une couche 2", "Limites : Sybil, vérité du contenu, texte définitif, réseau local", "Enchaîner sur la démonstration en direct (DEMO.md)"],
 };
-const WHO_SPEAKS = ["Ala Eddine", "Ala Eddine", "Ahmed", "Ahmed", "Ayoub", "Ayoub", "Ayoub", "Ahmed", "Ala Eddine", "Ala Eddine"];
+const WHO_SPEAKS = ["Ahmed", "Ahmed", "Ala Eddine", "Ala Eddine", "Ayoub", "Ayoub", "Ayoub", "Ala Eddine", "Ahmed", "Ahmed"];
 function openPresenter() { let w = null; try { w = window.open(location.href.split("#")[0] + "#presenter", "presenter"); } catch (e) {} if (!w) { const h = $("#pvHelp"); h.hidden = false; setTimeout(() => (h.hidden = true), 9000); } }
 $("#bNotes").onclick = openPresenter;
 if (bc && !PV) bc.onmessage = (e) => { const d = e.data || {}; if (d.cmd === "next") next(); else if (d.cmd === "prev") prev(); else if (d.cmd === "hello") {} bc.postMessage({ i: cur }); };
