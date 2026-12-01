@@ -108,7 +108,7 @@ export function decodeContractError(err: unknown): DecodedError {
     return {
       kind: "failed",
       message:
-        "MetaMask a gardé l'historique d'une ancienne blockchain locale (numéro de transaction, ou nonce, décalé). Dans MetaMask : Paramètres › Avancé › Effacer les données de l'onglet Activité, pour ce compte, puis réessayez.",
+        "MetaMask a gardé l'historique d'une ancienne blockchain locale (numéro de transaction, ou nonce, décalé). Dans MetaMask : Paramètres, puis la loupe, cherchez « Clear activity tab data » (selon la version : Avancé ou Developer tools), pour ce compte, puis réessayez.",
     };
   }
   if (/insufficient funds/i.test(text)) {

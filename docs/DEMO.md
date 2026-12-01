@@ -21,7 +21,7 @@ npm run dev:web         # terminal 4 (laisser ouvert)
 
 Ensuite :
 
-- **MetaMask** : réseau *Hardhat Local* (31337), comptes #0 (Admin), #1 (Modérateur 1), #2 (Modérateur 2), #4 (Café Yasmine), #7 (Sarra) et #8 (Nour) importés. Effacez les données d'activité de chaque compte.
+- **MetaMask** : réseau *Hardhat Local* (31337), comptes #0 (Admin), #1 (Modérateur 1), #2 (Modérateur 2), #4 (Café Yasmine), #7 (Sarra) et #8 (Nour) importés. Effacez les données d'activité de chaque compte (MetaMask › Paramètres › loupe : « Clear activity tab data » ; selon la version, dans Avancé ou Developer tools).
 - **Navigateur** : http://localhost:5174, connecté avec **#8 Nour**.
 - **Terminal 5**, ouvert dans `TrustReview\blockchain` : préparez la console « attaquant » (voir plus bas) avant de commencer.
 - **Plan B** si MetaMask pose problème : `npm run demo:refus` (10 refus du contrat), `npm run blocs`, `npm test`.

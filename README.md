@@ -83,7 +83,7 @@ npm run dev:web         # 4. interface http://localhost:5174
 
 1. Ajouter le réseau *Hardhat Local* : RPC `http://127.0.0.1:8545`, chain ID `31337`, symbole `ETH` (le site propose aussi de l'ajouter).
 2. Importer les comptes de test : copier leurs clés **depuis la sortie de `npm run chain`** (comptes publics de test Hardhat, sans valeur ; ne jamais les utiliser sur un vrai réseau). Ce dépôt ne contient aucune clé.
-3. Après chaque `npm run chain`, effacer l'historique du compte dans MetaMask (*Paramètres › Avancé › Effacer les données d'activité*) pour éviter les erreurs de nonce.
+3. Après chaque `npm run chain`, effacer l'historique du compte dans MetaMask (*Paramètres* › loupe › « *Clear activity tab data* » ; selon la version, dans *Avancé* ou *Developer tools*) pour éviter les erreurs de nonce.
 
 ## 8. Comptes de démonstration (comptes Hardhat)
 
