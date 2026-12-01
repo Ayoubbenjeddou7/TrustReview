@@ -100,5 +100,31 @@ export function decodeContractError(err: unknown): DecodedError {
     }
   }
   if (name) return { kind: "reverted", name, message: CONTRACT_ERRORS[name] ?? name };
+
+  // Wallet-side problems that ethers reports as "could not coalesce error":
+  // explain them instead of showing the raw message.
+  const text = collectMessages(err).join(" ");
+  if (/nonce too (high|low)|invalid nonce|nonce has already been used/i.test(text)) {
+    return {
+      kind: "failed",
+      message:
+        "MetaMask a gardé l'historique d'une ancienne blockchain locale (numéro de transaction, ou nonce, décalé). Dans MetaMask : Paramètres › Avancé › Effacer les données de l'onglet Activité, pour ce compte, puis réessayez.",
+    };
+  }
+  if (/insufficient funds/i.test(text)) {
+    return { kind: "failed", message: "Solde insuffisant sur ce compte pour payer le montant et le gas." };
+  }
+  if (/failed to fetch|ECONNREFUSED|network error|could not detect network/i.test(text)) {
+    return { kind: "failed", message: "Le nœud blockchain local ne répond pas. Vérifiez que « npm run chain » tourne et que MetaMask est sur le réseau Hardhat Local." };
+  }
   return { kind: "failed", message: e?.shortMessage ?? e?.message ?? "La transaction a échoué." };
+}
+
+/** Every message string nested in an ethers / MetaMask error (the useful one is often deep inside). */
+function collectMessages(err: unknown, depth = 0, out: string[] = []): string[] {
+  if (!err || typeof err !== "object" || depth > 6) return out;
+  const o = err as Record<string, unknown>;
+  for (const key of ["message", "shortMessage", "reason"]) if (typeof o[key] === "string") out.push(o[key] as string);
+  for (const key of ["error", "info", "cause", "data", "payload", "originalError"]) collectMessages(o[key], depth + 1, out);
+  return out;
 }
